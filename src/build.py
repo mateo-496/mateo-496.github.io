@@ -54,6 +54,7 @@ def page(title, body, path, desc=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc or site['description'])}">
+<script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <link rel="icon" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -65,13 +66,26 @@ def page(title, body, path, desc=None):
 <div class="wrap">
 <header class="top">
   <a class="brand" href="/">{e(NAME)}</a>
-  <nav>{nav}</nav>
+  <nav>{nav}<button id="theme" type="button" aria-label="Switch between light and dark mode"></button></nav>
 </header>
 <main>
 {body}
 </main>
 <footer>Layout inspired by <a href="https://jonbarron.info/">Jon Barron</a>'s website template.</footer>
 </div>
+<script>
+(function(){{
+  var root=document.documentElement,btn=document.getElementById("theme"),
+      mq=window.matchMedia("(prefers-color-scheme: dark)");
+  function cur(){{return root.dataset.theme||(mq.matches?"dark":"light")}}
+  function paint(){{btn.textContent=cur()==="dark"?"\u2600 Light":"\u263E Dark"}}
+  btn.addEventListener("click",function(){{
+    var t=cur()==="dark"?"light":"dark";root.dataset.theme=t;
+    try{{localStorage.setItem("theme",t)}}catch(e){{}}paint();
+  }});
+  mq.addEventListener("change",paint);paint();
+}})();
+</script>
 </body>
 </html>
 """
