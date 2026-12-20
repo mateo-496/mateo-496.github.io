@@ -1,7 +1,7 @@
 :root{--bg:#fff;--fg:#222;--muted:#555;--faint:#888;--link:#1772d0;--hover:#f09228;--border:#e5e5e5;--soft:#fafafa;--code:#f4f4f4;color-scheme:light}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16181c;--fg:#e6e6e6;--muted:#b0b0b0;--faint:#8a8a8a;--link:#6cb2f5;--hover:#f5a94a;--border:#32363d;--soft:#1e2126;--code:#23272e;color-scheme:dark}}
 :root[data-theme=dark]{--bg:#16181c;--fg:#e6e6e6;--muted:#b0b0b0;--faint:#8a8a8a;--link:#6cb2f5;--hover:#f5a94a;--border:#32363d;--soft:#1e2126;--code:#23272e;color-scheme:dark}
-/* Simple, Jon-Barron-style layout: one narrow column, plain links. */
+/* Simple one-column layout, plain links. */
 *{box-sizing:border-box}
 body{margin:0;font-family:'Lato',Verdana,Helvetica,Arial,sans-serif;font-size:16px;line-height:1.55;color:var(--fg);background:var(--bg)}
 .wrap{max-width:820px;margin:0 auto;padding:28px 22px 50px}
@@ -82,8 +82,6 @@ table.kv{border-collapse:collapse}
 table.kv td{padding:3px 18px 3px 0;vertical-align:top}
 table.kv td.k{font-weight:700;white-space:nowrap}
 
-footer{margin-top:50px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;color:var(--faint);text-align:center}
-footer a{color:var(--faint);text-decoration:underline}
 
 @media (max-width:640px){
   .intro{flex-direction:column-reverse}

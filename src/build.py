@@ -71,7 +71,6 @@ def page(title, body, path, desc=None):
 <main>
 {body}
 </main>
-<footer>Layout inspired by <a href="https://jonbarron.info/">Jon Barron</a>'s website template.</footer>
 </div>
 <script>
 (function(){{
