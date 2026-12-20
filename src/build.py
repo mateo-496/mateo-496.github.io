@@ -1,0 +1,263 @@
+#!/usr/bin/env python3
+"""Static site builder. Run from anywhere:  python3 src/build.py
+
+Reads  src/site.yml, src/data/*, src/content/*  and writes the HTML pages
+into the repository root (index.html, projects/, cv/, publications/, 404.html).
+`assets/` is hand-managed and never touched.
+"""
+import html
+import re
+import shutil
+from pathlib import Path
+
+import markdown
+import yaml
+
+SRC = Path(__file__).resolve().parent
+ROOT = SRC.parent
+site = yaml.safe_load((SRC / "site.yml").read_text())
+socials = yaml.safe_load((SRC / "data/socials.yml").read_text())
+cv = yaml.safe_load((SRC / "data/cv.yml").read_text())["cv"]
+
+NAME = site["name"]
+EMAIL = socials["email"]
+CV_PDF = socials["cv_pdf"]
+GITHUB = f"https://github.com/{socials['github_username']}"
+LINKEDIN = f"https://www.linkedin.com/in/{socials['linkedin_username']}"
+CAT_LABEL = dict(site["categories"])
+e = html.escape
+
+
+def md(text):
+    return markdown.markdown(
+        text, extensions=["extra", "sane_lists", "md_in_html", "smarty"],
+        extension_configs={"smarty": {"smart_quotes": False, "smart_dashes": False,
+                                      "smart_ellipses": False}},
+    )
+
+
+# ---------------------------------------------------------------- layout ----
+NAV = [("Home", "/"), ("Projects", "/projects/"), ("Publications", "/publications/"), ("CV", "/cv/")]
+
+
+def page(title, body, path, desc=None):
+    """Wrap `body` in the shared layout. `path` is the page's own URL."""
+    nav = " &nbsp;/&nbsp; ".join(
+        f'<a href="{u}"{" class=active" if (u == path or (u != "/" and path.startswith(u))) else ""}>{t}</a>'
+        for t, u in NAV
+    )
+    full_title = NAME if path == "/" else f"{title} | {NAME}"
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(full_title)}</title>
+<meta name="description" content="{e(desc or site['description'])}">
+<link rel="icon" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/">{e(NAME)}</a>
+  <nav>{nav}</nav>
+</header>
+<main>
+{body}
+</main>
+<footer>Layout inspired by <a href="https://jonbarron.info/">Jon Barron</a>'s website template.</footer>
+</div>
+</body>
+</html>
+"""
+
+
+def write(rel, content):
+    out = ROOT / rel
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(content, encoding="utf-8")
+
+
+def contact_bar():
+    links = [
+        ("Email", f"mailto:{EMAIL}"),
+        ("CV", CV_PDF),
+        ("GitHub", GITHUB),
+        ("LinkedIn", LINKEDIN),
+    ]
+    return '<p class="contact">' + " &nbsp;/&nbsp; ".join(f'<a href="{u}">{t}</a>' for t, u in links) + "</p>"
+
+
+# -------------------------------------------------------------- projects ----
+def split_front_matter(text):
+    m = re.match(r"^---\n(.*?)\n---\n?(.*)$", text, re.S)
+    return yaml.safe_load(m.group(1)), m.group(2)
+
+
+def convert_liquid(body):
+    """Turn al-folio's figure include into a plain <img>."""
+    def fig(m):
+        attrs = dict(re.findall(r'(\w+)="([^"]*)"', m.group(1)))
+        return f'<img src="/{attrs["path"]}" alt="{e(attrs.get("title", ""))}" loading="lazy">'
+    return re.sub(r"\{%\s*include figure\.liquid\s+(.*?)%\}", fig, body, flags=re.S)
+
+
+projects = []
+for f in sorted((SRC / "content/projects").glob("*.md")):
+    meta, body = split_front_matter(f.read_text())
+    slug = f.stem
+    projects.append({
+        "slug": slug, "title": meta["title"], "desc": meta["description"],
+        "importance": meta.get("importance", 99), "category": meta["category"],
+        "body": convert_liquid(body),
+        "thumb": site["thumbs"].get(slug),
+    })
+projects.sort(key=lambda p: (p["importance"], p["title"]))
+
+
+def project_row(p):
+    img = (f'<img src="/assets/img/projects/{p["thumb"]}" alt="" loading="lazy">'
+           if p["thumb"] else "")
+    return f"""<div class="item">
+  <div class="thumb"><a href="/projects/{p['slug']}/">{img}</a></div>
+  <div class="info">
+    <a class="title" href="/projects/{p['slug']}/">{e(p['title'])}</a>
+    <div class="meta">{e(CAT_LABEL.get(p['category'], p['category']))}</div>
+    <p>{e(p['desc'])}</p>
+  </div>
+</div>"""
+
+
+def build_projects():
+    parts = ["<h1>Projects</h1>"]
+    for key, label in site["categories"]:
+        rows = [project_row(p) for p in projects if p["category"] == key]
+        if rows:
+            parts.append(f"<h2>{e(label)}</h2>\n" + "\n".join(rows))
+    write("projects/index.html", page("Projects", "\n".join(parts), "/projects/"))
+
+    for p in projects:
+        body = f"""<h1>{e(p['title'])}</h1>
+<p class="lead">{e(p['desc'])}</p>
+<article class="project">
+{md(p['body'])}
+</article>
+<p class="back"><a href="/projects/">&larr; All projects</a></p>"""
+        write(f"projects/{p['slug']}/index.html", page(p["title"], body, f"/projects/{p['slug']}/", p["desc"]))
+
+
+# ------------------------------------------------------------------ home ----
+def build_home():
+    about = md((SRC / "content/about.md").read_text())
+    locs = "<br>".join(e(l) for l in site["locations"])
+    top = "\n".join(project_row(p) for p in projects[: site["home_projects"]])
+    body = f"""<section class="intro">
+  <div class="intro-text">
+    <h1>{e(NAME)}</h1>
+    {about}
+    {contact_bar()}
+  </div>
+  <div class="intro-photo">
+    <img src="{site['photo']}" alt="Portrait of {e(NAME)}">
+    <div class="loc">{locs}</div>
+  </div>
+</section>
+<h2>Selected projects</h2>
+{top}
+<p class="more"><a href="/projects/">All projects &rarr;</a></p>"""
+    write("index.html", page(NAME, body, "/"))
+
+
+# ---------------------------------------------------------- publications ----
+def parse_bib(text):
+    entries = []
+    for m in re.finditer(r"@\w+\{[^,]+,(.*?)\n\}", text, re.S):
+        fields = dict((k, v.strip()) for k, v in re.findall(r"(\w+)\s*=\s*\{(.*?)\},?\s*\n", m.group(1) + "\n", re.S))
+        entries.append(fields)
+    return entries
+
+
+def build_publications():
+    items = []
+    for b in parse_bib((SRC / "data/papers.bib").read_text()):
+        items.append(f"""<div class="item pub">
+  <div class="thumb"><span class="badge">{e(b.get('abbr', ''))}</span></div>
+  <div class="info">
+    <span class="title">{e(b['title'])}</span>
+    <div class="meta"><b>Mateo Mangialomini</b> &middot; {e(b.get('journal', ''))}, {e(b.get('year', ''))}</div>
+    <p>{e(b.get('abstract', ''))}</p>
+  </div>
+</div>""")
+    body = "<h1>Publications</h1>\n" + "\n".join(items)
+    write("publications/index.html", page("Publications", body, "/publications/"))
+
+
+# -------------------------------------------------------------------- CV ----
+def fmt_date(d):
+    if d is None:
+        return ""
+    d = str(d)
+    if d == "present":
+        return "present"
+    m = re.match(r"(\d{4})-(\d{2})", d)
+    if m:
+        mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][int(m.group(2)) - 1]
+        return f"{mon} {m.group(1)}"
+    return d
+
+
+def date_range(it):
+    s, en = fmt_date(it.get("start_date")), fmt_date(it.get("end_date"))
+    if s and en:
+        return f"{s} – {en}"
+    return s
+
+
+def cv_entry(it):
+    if "institution" in it:
+        head, sub = it["institution"], ", ".join(x for x in [it.get("studyType"), it.get("area")] if x)
+    elif "company" in it:
+        head, sub = it["company"], it.get("position", "")
+    else:
+        head, sub = it["name"], it.get("summary", "")
+    meta = " · ".join(x for x in [it.get("location"), date_range(it)] if x)
+    hl = "".join(f"<li>{e(h)}</li>" for h in it.get("highlights", []))
+    summ = it.get("summary") if ("institution" in it or "company" in it) else None
+    return f"""<div class="cv-item">
+  <div class="cv-head"><b>{e(head)}</b><span class="cv-date">{e(meta)}</span></div>
+  <div class="cv-sub">{e(sub)}</div>
+  {f'<div class="cv-sub">{e(summ)}</div>' if summ else ''}
+  {f'<ul>{hl}</ul>' if hl else ''}
+</div>"""
+
+
+def build_cv():
+    parts = [f"""<h1>Curriculum Vitae</h1>
+<p class="lead">{e(cv['label'])}. {e(cv['summary'])}</p>
+<p><a href="{CV_PDF}">Download PDF</a></p>"""]
+    for section, items in cv["sections"].items():
+        parts.append(f"<h2>{e(section)}</h2>")
+        if section in ("Skills", "Languages"):
+            rows = "".join(
+                f'<tr><td class="k">{e(i["name"])}</td><td>{e(i.get("keywords") or i.get("summary", ""))}</td></tr>'
+                for i in items)
+            parts.append(f'<table class="kv">{rows}</table>')
+        else:
+            parts.append("\n".join(cv_entry(i) for i in items))
+    write("cv/index.html", page("CV", "\n".join(parts), "/cv/"))
+
+
+def build_404():
+    write("404.html", page("Not found", '<h1>Page not found</h1><p><a href="/">Back to the home page</a></p>', "/404"))
+
+
+if __name__ == "__main__":
+    for d in ("projects", "cv", "publications"):
+        shutil.rmtree(ROOT / d, ignore_errors=True)
+    build_home(); build_projects(); build_publications(); build_cv(); build_404()
+    print(f"built {len(projects)} projects")

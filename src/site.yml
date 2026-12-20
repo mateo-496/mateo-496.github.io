@@ -1,0 +1,25 @@
+name: Mateo Mangialomini
+tagline: M.Sc.A. candidate in ML/AI at Polytechnique Montréal × Atelier7Hz
+locations: ["Montréal, QC, Canada", "Cannes, France"]
+photo: /assets/img/profilepicture.jpg
+description: Portfolio of Mateo Mangialomini, ML/AI research on efficient models.
+# categories shown on the projects page, in this order
+categories:
+  - ["/research", "Research"]
+  - ["/ML&AI", "ML & AI"]
+  - ["/engineering", "Engineering"]
+  - ["/maths", "Maths"]
+  - ["/business", "Business"]
+# how many projects to show on the home page
+home_projects: 4
+# thumbnail per project slug (file under /assets/img/projects/)
+thumbs:
+  multi_teacher_kd: map_vs_macs.png
+  turbo_compressor: turbo-assembly-open.jpg
+  amr_genomes: amr-thumb.png
+  esc50_demo: esc50-demo.png
+  alphaforge_agentic: alphaforge-scenarios.png
+  foundry_casting: foundry-final-part.jpg
+  wind_turbine_gearbox: wind-gearbox-full.jpg
+  kalypso: kalypso_cover.png
+  tipe_reed_solomon: tipe-thumb.png

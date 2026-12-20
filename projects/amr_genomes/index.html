@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Predicting antibiotic resistance from genomes | Mateo Mangialomini</title>
+<meta name="description" content="3rd of 39 in the INF8245 Kaggle competition, with a calibrated gradient boosting ensemble">
+<link rel="icon" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/">Mateo Mangialomini</a>
+  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/" class=active>Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a></nav>
+</header>
+<main>
+<h1>Predicting antibiotic resistance from genomes</h1>
+<p class="lead">3rd of 39 in the INF8245 Kaggle competition, with a calibrated gradient boosting ensemble</p>
+<article class="project">
+<ul>
+<li><strong>Context:</strong> Kaggle competition, INF8245 (Fall 2025), team project</li>
+<li><strong>Stack:</strong> XGBoost, CatBoost, LightGBM</li>
+<li><strong>Result:</strong> 3rd of 39</li>
+</ul>
+<p>Antimicrobial resistance is a major challenge in modern medicine, and predicting it directly from a genome is a step toward faster diagnostics. The task: given one <em>E. coli</em> genome, predict whether it is resistant to the antibiotic Cefepime. The metric is macro F1.</p>
+<h2>Data</h2>
+<p>Each genome is turned into a bag of 31-mers: a window of 31 DNA bases slides along the sequence, and the 1 million most frequent 31-mers become features (raw counts). With about 3,000 genomes, this gives an extremely wide, sparse matrix.</p>
+<h2>What made it hard</h2>
+<ul>
+<li><strong>Dimensionality:</strong> about a million features for roughly three thousand samples.</li>
+<li><strong>Class imbalance:</strong> hence the macro F1 metric.</li>
+<li><strong>Distribution shift:</strong> the private test set includes a phylogenetic split from a different evolutionary branch, which requires real generalization.</li>
+</ul>
+<h2>Approach</h2>
+<p>An out-of-fold, calibrated mixture-of-experts ensemble of gradient boosting models (XGBoost, CatBoost, LightGBM).</p>
+<p>Team: Adrien Saouma, Mateo Mangialomini, Maxime Tran.</p>
+<p><a href="https://github.com/mateo-496/ecoli-amr-kaggle">Code</a> · <a href="https://github.com/mateo-496/ecoli-amr-kaggle/blob/main/report.pdf">Report (PDF)</a></p>
+</article>
+<p class="back"><a href="/projects/">&larr; All projects</a></p>
+</main>
+<footer>Layout inspired by <a href="https://jonbarron.info/">Jon Barron</a>'s website template.</footer>
+</div>
+</body>
+</html>

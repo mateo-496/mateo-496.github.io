@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Publications | Mateo Mangialomini</title>
+<meta name="description" content="Portfolio of Mateo Mangialomini, ML/AI research on efficient models.">
+<link rel="icon" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/">Mateo Mangialomini</a>
+  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/">Projects</a> &nbsp;/&nbsp; <a href="/publications/" class=active>Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a></nav>
+</header>
+<main>
+<h1>Publications</h1>
+<div class="item pub">
+  <div class="thumb"><span class="badge">In prep.</span></div>
+  <div class="info">
+    <span class="title">Selection Bias in Safety Gates for Fine-Tuned Language Models</span>
+    <div class="meta"><b>Mateo Mangialomini</b> &middot; Work in Progress, Jan 2027</div>
+    <p>Safety gates are used as a safeguard when language models are fine-tuned, but a gate can only be as reliable as the way its cases are selected. This work studies selection bias in safety gates: how the choice of which cases pass or fail the gate can skew measured safety, and what this implies for evaluating fine-tuned models. The project is at the proposal stage, and a full study is planned for early 2027.</p>
+  </div>
+</div>
+<div class="item pub">
+  <div class="thumb"><span class="badge">In prep.</span></div>
+  <div class="info">
+    <span class="title">Confidence-Weighted Multi-Teacher Knowledge Distillation for Edge Sound Event Detection</span>
+    <div class="meta"><b>Mateo Mangialomini</b> &middot; Manuscript in preparation, Feb 2027</div>
+    <p>Sound event detection models are accurate but often too large for low-power devices. We study multi-teacher knowledge distillation for compact audio models and propose a confidence-weighted scheme that adjusts how much each teacher contributes to the student. An ensemble of audio teachers (BEATs, PaSST, AST and MobileNetV3) is distilled into an EfficientAT student that reaches 67.05 mAP on FSD50K, above every individual teacher (all below 65.3). Our teacher ensemble alone already surpasses the state of the art by 0.4 mAP with 93.7% fewer parameters. We also map the accuracy-compute trade-off of pruning and INT8 quantization to choose operating points for deployment on a Raspberry Pi 4B.</p>
+  </div>
+</div>
+</main>
+<footer>Layout inspired by <a href="https://jonbarron.info/">Jon Barron</a>'s website template.</footer>
+</div>
+</body>
+</html>

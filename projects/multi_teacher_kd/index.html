@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-teacher distillation for edge audio | Mateo Mangialomini</title>
+<meta name="description" content="Relational multi-teacher knowledge distillation for efficient audio tagging">
+<link rel="icon" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/">Mateo Mangialomini</a>
+  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/" class=active>Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a></nav>
+</header>
+<main>
+<h1>Multi-teacher distillation for edge audio</h1>
+<p class="lead">Relational multi-teacher knowledge distillation for efficient audio tagging</p>
+<article class="project">
+<ul>
+<li><strong>Context:</strong> Master's thesis, Polytechnique Montréal × Atelier7Hz</li>
+<li><strong>Focus:</strong> Efficient audio tagging for low-power devices</li>
+<li><strong>Status:</strong> First-author paper in preparation for EUSIPCO 2027. The code is under NDA and will be released with the paper.</li>
+<li><strong>Stack:</strong> PyTorch, Hydra, Optuna, ONNX, TensorRT</li>
+</ul>
+<p>Large audio transformers tag sounds accurately but are too heavy for edge hardware. This project distills an ensemble of them into small MobileNetV3 students (EfficientAT family) that can run on a Raspberry Pi 4B.</p>
+<h2>Method</h2>
+<p>Each teacher gives the student two signals:</p>
+<ul>
+<li><strong>Logit distillation:</strong> the student matches the teachers' averaged predictions.</li>
+<li><strong>Per-teacher relational distillation:</strong> for each teacher, the student learns how a clip relates to many other clips in that teacher's own embedding space. These relations are soft targets drawn from a memory bank, so similar clips stay close instead of being pushed apart as hard negatives, unlike contrastive (CRD-style) objectives.</li>
+</ul>
+<p>Teachers: BEATs, AST, PaSST-S, EAT and EfficientAT mn10_as. A teacher is kept for a dataset only if it matches or beats mn10_as there. Students span widths from mn01 to mn10.</p>
+<h2>Evaluation</h2>
+<ul>
+<li><strong>Datasets:</strong> FSD50K (multi-label, 200 classes), ESC-50 (single-label, 5-fold) and a private dataset of about 250 hours of aircraft flyovers recorded at six outdoor noise-monitoring stations.</li>
+<li><strong>Baselines:</strong> no KD, averaged-ensemble KD, CRD, RRD, MMKD, CA-MKD, C2E, AMRD and Whiten-MTD.</li>
+<li><strong>Fair protocol:</strong> every method gets the same 16-point quasi-random search over its loss weights. Selection uses the validation split. Final numbers use the held-out evaluation split, averaged over 3 seeds.</li>
+</ul>
+<h2>Findings so far</h2>
+<ul>
+<li><strong>Relational fusion works best.</strong> Keeping one soft relational target per teacher beats every multi-teacher baseline on FSD50K and sets a new state of the art for MobileNetV3 students on the FSD50K evaluation split.</li>
+<li><strong>Simple beats complex under an equal budget.</strong> Contrastive and relational methods outperform the more elaborate weighting schemes of CA-MKD and MMKD.</li>
+<li><strong>Teacher weighting barely matters.</strong> Confidence weighting of teachers adds only a small gain (about 0.07 mAP on FSD50K).</li>
+<li><strong>Gains depend on the capacity gap.</strong> Distillation helps most when the student is far below its teachers. On ESC-50, where the teachers are near-perfect, no method improves the student.</li>
+</ul>
+<h2>Compression (thesis)</h2>
+<p>The thesis extends the paper with deployment work: INT8 quantization (SmoothQuant, under 1 mAP loss), structured pruning and joint pruning-quantization, used to map the accuracy-compute trade-off for the Raspberry Pi 4B.</p>
+<figure style="text-align:center">
+  <img src="/assets/img/projects/map_vs_macs.png" alt="mAP versus MACs for compressed students"
+       style="width:100%; max-width:560px; border-radius:8px;">
+  <figcaption>Accuracy versus compute for compressed students on FSD50K. Marker area shows model size.</figcaption>
+</figure>
+
+<h2>Engineering</h2>
+<ul>
+<li>Wrote custom C++/CUDA kernels for mel-spectrogram computation (shared-memory 2D tiling), a <strong>2x speedup</strong> over torchaudio on an RTX 5090 during training.</li>
+<li>Rewrote the inherited training pipeline for multi-label tagging, scene classification and flyover detection, including mixup that stays aligned with teacher targets during distillation. Removing unnecessary CPU-GPU synchronization made training <strong>13% faster</strong>.</li>
+<li>Pretrained a missing student width on AudioSet-2M to fill out the width sweep.</li>
+</ul>
+<p>Team: Mateo Mangialomini, Émilien René, Sébastien Leclaire, David Vidal, Nicolas Saunier (Polytechnique Montréal) and Olivier Caron-Grenier (Atelier7Hz).</p>
+</article>
+<p class="back"><a href="/projects/">&larr; All projects</a></p>
+</main>
+<footer>Layout inspired by <a href="https://jonbarron.info/">Jon Barron</a>'s website template.</footer>
+</div>
+</body>
+</html>

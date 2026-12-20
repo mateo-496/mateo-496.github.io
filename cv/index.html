@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV | Mateo Mangialomini</title>
+<meta name="description" content="Portfolio of Mateo Mangialomini, ML/AI research on efficient models.">
+<link rel="icon" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/">Mateo Mangialomini</a>
+  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/">Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/" class=active>CV</a></nav>
+</header>
+<main>
+<h1>Curriculum Vitae</h1>
+<p class="lead">M.Sc.A. Candidate in ML/AI, Polytechnique Montréal. Master&#x27;s student working on efficient audio ML for edge devices, with an engineering background in mechanics and CFD.</p>
+<p><a href="/assets/pdf/MateoMangialomini.pdf">Download PDF</a></p>
+<h2>Education</h2>
+<div class="cv-item">
+  <div class="cv-head"><b>Polytechnique Montréal</b><span class="cv-date">Montréal, Canada · Sep 2025 – Apr 2027</span></div>
+  <div class="cv-sub">M.Sc.A., Machine Learning and Artificial Intelligence</div>
+  
+  <ul><li>Thesis: Multi-teacher knowledge distillation for edge audio classification</li><li>Coursework: Deep Learning (A. Courville, Mila) A*, Probabilistic ML (C. Pal) A*, Machine Learning A</li></ul>
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>Arts et Métiers ParisTech</b><span class="cv-date">France · Sep 2023 – Mar 2027</span></div>
+  <div class="cv-sub">Engineering degree, Mechanical, Electrical &amp; Industrial Engineering</div>
+  
+  <ul><li>Top French engineering school. Class rank 2nd / 1149.</li><li>Coursework: Solid Mechanics, Fluid Mechanics, Vibration &amp; Dynamics, Computational Engineering, AI; hands-on machining, casting and welding</li></ul>
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>Lycée Masséna</b><span class="cv-date">Nice, France · Sep 2021 – Jun 2023</span></div>
+  <div class="cv-sub">CPGE (preparatory classes), mathematics &amp; physics</div>
+  
+  <ul><li>Intensive mathematics and physics for Grandes Écoles entrance exams.</li></ul>
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>Lycée International de Valbonne (CIV)</b><span class="cv-date">Valbonne, France · Sep 2018 – Jun 2021</span></div>
+  <div class="cv-sub">High Honors, Baccalauréat, mathematics &amp; physics, international curriculum in Italian</div>
+  
+  
+</div>
+<h2>Experience</h2>
+<div class="cv-item">
+  <div class="cv-head"><b>Polytechnique Montréal × Atelier7Hz</b><span class="cv-date">Montréal, Canada · Jan 2026 – present</span></div>
+  <div class="cv-sub">Graduate Researcher, multi-teacher knowledge distillation for edge sound event detection</div>
+  
+  <ul><li>Built a teacher ensemble surpassing state-of-the-art on FSD50K (+0.4 pts mAP) with 93.7% fewer parameters.</li><li>Authored a novel KD method that distills BEATs, PaSST, AST and MobileNetV3 into an EfficientAT student reaching 67.05 mAP, above every teacher (all below 65.3). First-author paper in preparation.</li><li>Mapped the accuracy-compute Pareto front across pruning, INT8 quantization and combined schemes to select operating points for Raspberry Pi 4B deployment.</li><li>Wrote custom C++/CUDA kernels for mel-spectrogram computation with shared-memory 2D tiling, a 2x speedup over torchaudio on an NVIDIA RTX 5090 during training.</li><li>Rewrote the inherited training pipeline (PyTorch, Hydra, Ray Tune/Optuna, ONNX) for scene classification and flyover detection, speeding up training by 13% by removing unnecessary CPU-GPU synchronization calls.</li></ul>
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>Airbus Helicopters, Prototype Department</b><span class="cv-date">Marignane, France · Jun 2024 – Jul 2024</span></div>
+  <div class="cv-sub">Intern, Shop Floor</div>
+  
+  
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>MANE, Flavor &amp; Fragrance Manufacturer</b><span class="cv-date">Le Bar-sur-Loup, France · Jul 2023 – Aug 2023</span></div>
+  <div class="cv-sub">Technical Maintenance Worker</div>
+  
+  
+</div>
+<h2>Volunteer</h2>
+<div class="cv-item">
+  <div class="cv-head"><b>PolyAI, Polytechnique Montréal AI student association</b><span class="cv-date">Montréal, Canada · Mar 2026</span></div>
+  <div class="cv-sub">Competitions Department (Gestionnaire)</div>
+  <div class="cv-sub">Since March 2026.</div>
+  <ul><li>Coordinate ML competition training and compete in hackathons. Event staff at CodeML, Polytechnique&#x27;s ML hackathon.</li></ul>
+</div>
+<h2>Projects</h2>
+<div class="cv-item">
+  <div class="cv-head"><b>ESC-50 Environmental Sound Classification</b><span class="cv-date"></span></div>
+  <div class="cv-sub">2026. PyTorch, librosa, FastAPI, Docker, HuggingFace Spaces.</div>
+  
+  <ul><li>Self-taught end-to-end project. Extended the Salamon &amp; Bello (2017) CNN from 10 to 50 classes while maintaining accuracy, and deployed it as a FastAPI + Docker endpoint with a real-time web UI.</li></ul>
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>Kaggle Competition, 3rd / 39</b><span class="cv-date"></span></div>
+  <div class="cv-sub">2025. XGBoost, CatBoost, LightGBM.</div>
+  
+  <ul><li>Predicted E. coli antibiotic resistance from 1M-dimensional sparse genomic features under class imbalance and phylogenetic distribution shift, using an out-of-fold calibrated mixture-of-experts gradient boosting ensemble.</li></ul>
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>Hydrogadz, Monaco Energy Boat Challenge 2025</b><span class="cv-date"></span></div>
+  <div class="cv-sub">2025. Student association building an electric boat.</div>
+  
+  <ul><li>Designed the helical gear transmission and fabricated a symmetric NACA-profile aluminium rudder (MAG welding).</li></ul>
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>Turbo-Compressor Prototype, R&amp;D project</b><span class="cv-date"></span></div>
+  <div class="cv-sub">2025. Ansys VistaCCD, Siemens Star-CCM+, 3D printing.</div>
+  
+  <ul><li>Designed a centrifugal compressor first stage analytically, validated it via symmetry-reduced CFD (5.4% compression error with respect to the simulation), and 3D-printed a functional prototype.</li></ul>
+</div>
+<h2>Skills</h2>
+<table class="kv"><tr><td class="k">Programming</td><td>Python, C++/CUDA, SQL</td></tr><tr><td class="k">ML &amp; Data</td><td>PyTorch, scikit-learn, XGBoost/LightGBM/CatBoost, NumPy, Pandas, librosa, ONNX, quantization, pruning</td></tr><tr><td class="k">MLOps &amp; Tooling</td><td>Hydra, Ray Tune, Optuna, Docker, FastAPI, Git, Linux, HuggingFace, MATLAB, Ansys</td></tr></table>
+<h2>Languages</h2>
+<table class="kv"><tr><td class="k">French</td><td>Native</td></tr><tr><td class="k">Italian</td><td>C2</td></tr><tr><td class="k">English</td><td>C1 (TOEIC 990/990)</td></tr><tr><td class="k">German</td><td>B1/B2 (self-taught)</td></tr></table>
+</main>
+<footer>Layout inspired by <a href="https://jonbarron.info/">Jon Barron</a>'s website template.</footer>
+</div>
+</body>
+</html>
