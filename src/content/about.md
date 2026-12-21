@@ -4,6 +4,6 @@ My research, done with <a href="https://www.atelier7hz.com/wp/en/">Atelier7Hz</a
 
 Before getting into Machine Learning and Deep Learning, I trained as a mechanical engineer: I’ve machined, cast and welded parts, run CFD, built a 3D-printed compressor prototype and made parts for an electric racing boat.
 
-I'm looking for an AI/ML internship starting in Summer 2027 and one for the Fall 2027 (available in Canada, US, Switzerland, Germany, Luxembourg).
+I'm currently looking for a 6-month AI/ML internship oriented towards engineering or research starting around June 2027.
 
 I speak French (native), Italian (C2), English (C1) and German (B1/B2).
