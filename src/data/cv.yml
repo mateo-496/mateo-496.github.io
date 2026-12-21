@@ -12,6 +12,17 @@ cv:
     - network: LinkedIn
       username: mateomangialomini
   sections:
+    Research Experience:
+      - company: Polytechnique Montréal × Atelier7Hz
+        position: Graduate Researcher, multi-teacher knowledge distillation for edge sound event detection
+        location: Montréal, Canada
+        start_date: 2026-01
+        end_date: present
+        highlights:
+          - Authored PTRD, a multi-teacher relational KD method distilling five audio teachers (up to 90M params) into students under 5M params. It beats 9 KD methods on FSD50K (+0.48 mAP) and ESC-50 (+1.48 pts accuracy), with gains up to +11.1 pts for the smallest student. First-author preprint (EUSIPCO 2027).
+          - Mapped the accuracy-compute Pareto front across pruning, INT8 quantization and combined schemes to select operating points for Raspberry Pi 4B deployment.
+          - Wrote custom C++/CUDA kernels for mel-spectrogram computation with shared-memory 2D tiling, a 2x speedup over torchaudio on an NVIDIA RTX 5090 during training.
+          - Rewrote the inherited training pipeline (PyTorch, Hydra, Ray Tune/Optuna, ONNX) for scene classification and flyover detection, speeding up training by 13% by removing unnecessary CPU-GPU synchronization calls.
     Education:
       - institution: Polytechnique Montréal
         area: Machine Learning and Artificial Intelligence
@@ -23,7 +34,7 @@ cv:
           - "Thesis: Multi-teacher knowledge distillation for edge audio classification"
           - "Coursework: Deep Learning (A. Courville, Mila) A*, Probabilistic ML (C. Pal) A*, Machine Learning A"
       - institution: Arts et Métiers ParisTech
-        area: Mechanical, Electrical & Industrial Engineering
+        area: Mechanical, Electrical & Industrial Engineering, double degree with Polytechnique Montréal
         studyType: Engineering degree
         location: France
         start_date: 2023-09
@@ -42,20 +53,16 @@ cv:
         area: Baccalauréat, mathematics & physics, international curriculum in Italian
         studyType: High Honors
         location: Valbonne, France
-        start_date: 2018-09
-        end_date: 2021-06
-    Experience:
-      - company: Polytechnique Montréal × Atelier7Hz
-        position: Graduate Researcher, multi-teacher knowledge distillation for edge sound event detection
+        start_date: 2021
+    Leadership & Involvement:
+      - company: PolyAI, Polytechnique Montréal AI student association
+        position: Competitions Department (Gestionnaire)
         location: Montréal, Canada
-        start_date: 2026-01
+        start_date: 2026-03
         end_date: present
         highlights:
-          - Built a teacher ensemble surpassing state-of-the-art on FSD50K (+0.4 pts mAP) with 93.7% fewer parameters.
-          - Authored a novel KD method that distills BEATs, PaSST, AST and MobileNetV3 into an EfficientAT student reaching 67.05 mAP, above every teacher (all below 65.3). First-author paper in preparation.
-          - Mapped the accuracy-compute Pareto front across pruning, INT8 quantization and combined schemes to select operating points for Raspberry Pi 4B deployment.
-          - Wrote custom C++/CUDA kernels for mel-spectrogram computation with shared-memory 2D tiling, a 2x speedup over torchaudio on an NVIDIA RTX 5090 during training.
-          - Rewrote the inherited training pipeline (PyTorch, Hydra, Ray Tune/Optuna, ONNX) for scene classification and flyover detection, speeding up training by 13% by removing unnecessary CPU-GPU synchronization calls.
+          - Coordinate ML competition training and compete in hackathons. Event staff at CodeML, Polytechnique's ML hackathon.
+    Professional Experience:
       - company: Airbus Helicopters, Prototype Department
         position: Intern, Shop Floor
         location: Marignane, France
@@ -66,14 +73,6 @@ cv:
         location: Le Bar-sur-Loup, France
         start_date: 2023-07
         end_date: 2023-08
-    Volunteer:
-      - company: PolyAI, Polytechnique Montréal AI student association
-        position: Competitions Department (Gestionnaire)
-        location: Montréal, Canada
-        start_date: 2026-03-01
-        summary: Since March 2026.
-        highlights:
-          - Coordinate ML competition training and compete in hackathons. Event staff at CodeML, Polytechnique's ML hackathon.
     Projects:
       - name: ESC-50 Environmental Sound Classification
         summary: "2026. PyTorch, librosa, FastAPI, Docker, HuggingFace Spaces."
@@ -90,10 +89,10 @@ cv:
       - name: Turbo-Compressor Prototype, R&D project
         summary: "2025. Ansys VistaCCD, Siemens Star-CCM+, 3D printing."
         highlights:
-          - Designed a centrifugal compressor first stage analytically, validated it via symmetry-reduced CFD (5.4% compression error with respect to the simulation), and 3D-printed a functional prototype.
+          - Designed a centrifugal compressor first stage analytically, validated it via symmetry-reduced CFD (3% compression error with respect to the simulation), and 3D-printed a functional prototype.
     Skills:
       - name: Programming
-        keywords: Python, C++/CUDA, SQL
+        keywords: Python, C++/CUDA, SQL, TypeScript/Next.js, Bash/Shell
       - name: ML & Data
         keywords: PyTorch, scikit-learn, XGBoost/LightGBM/CatBoost, NumPy, Pandas, librosa, ONNX, quantization, pruning
       - name: MLOps & Tooling

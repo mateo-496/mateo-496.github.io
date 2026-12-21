@@ -30,3 +30,5 @@ An out-of-fold, calibrated mixture-of-experts ensemble of gradient boosting mode
 Team: Adrien Saouma, Mateo Mangialomini, Maxime Tran.
 
 [Code](https://github.com/mateo-496/ecoli-amr-kaggle) · [Report (PDF)](https://github.com/mateo-496/ecoli-amr-kaggle/blob/main/report.pdf)
+
+<p class="caption">Image credit: NIAID / CDC, <a href="https://phil.cdc.gov/Details.aspx?pid=18160">CDC Public Health Image Library</a>.</p>

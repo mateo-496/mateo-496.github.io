@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Predicting antibiotic resistance from genomes | Mateo Mangialomini</title>
 <meta name="description" content="3rd of 39 in the INF8245 Kaggle competition, with a calibrated gradient boosting ensemble">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,7 +17,7 @@
 <div class="wrap">
 <header class="top">
   <a class="brand" href="/">Mateo Mangialomini</a>
-  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/" class=active>Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a></nav>
+  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/" class=active>Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a><button id="theme" type="button" aria-label="Switch between light and dark mode"></button></nav>
 </header>
 <main>
 <h1>Predicting antibiotic resistance from genomes</h1>
@@ -40,10 +41,23 @@
 <p>An out-of-fold, calibrated mixture-of-experts ensemble of gradient boosting models (XGBoost, CatBoost, LightGBM).</p>
 <p>Team: Adrien Saouma, Mateo Mangialomini, Maxime Tran.</p>
 <p><a href="https://github.com/mateo-496/ecoli-amr-kaggle">Code</a> · <a href="https://github.com/mateo-496/ecoli-amr-kaggle/blob/main/report.pdf">Report (PDF)</a></p>
+<p class="caption">Image credit: NIAID / CDC, <a href="https://phil.cdc.gov/Details.aspx?pid=18160">CDC Public Health Image Library</a>.</p>
 </article>
 <p class="back"><a href="/projects/">&larr; All projects</a></p>
 </main>
-<footer>Layout inspired by <a href="https://jonbarron.info/">Jon Barron</a>'s website template.</footer>
 </div>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById("theme"),
+      mq=window.matchMedia("(prefers-color-scheme: dark)");
+  function cur(){return root.dataset.theme||(mq.matches?"dark":"light")}
+  function paint(){btn.textContent=cur()==="dark"?"☀ Light":"☾ Dark"}
+  btn.addEventListener("click",function(){
+    var t=cur()==="dark"?"light":"dark";root.dataset.theme=t;
+    try{localStorage.setItem("theme",t)}catch(e){}paint();
+  });
+  mq.addEventListener("change",paint);paint();
+})();
+</script>
 </body>
 </html>

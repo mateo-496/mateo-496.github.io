@@ -3,51 +3,109 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Multi-teacher distillation for edge audio | Mateo Mangialomini</title>
-<meta name="description" content="Relational multi-teacher knowledge distillation for efficient audio tagging">
+<title>Per-Teacher Relational Distillation for Efficient Audio Classification | Mateo Mangialomini</title>
+<meta name="description" content="Distilling several large audio transformers into small CNNs for edge devices">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
 </head>
 <body>
 <div class="wrap">
 <header class="top">
   <a class="brand" href="/">Mateo Mangialomini</a>
-  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/" class=active>Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a></nav>
+  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/" class=active>Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a><button id="theme" type="button" aria-label="Switch between light and dark mode"></button></nav>
 </header>
 <main>
-<h1>Multi-teacher distillation for edge audio</h1>
-<p class="lead">Relational multi-teacher knowledge distillation for efficient audio tagging</p>
+<h1>Per-Teacher Relational Distillation for Efficient Audio Classification</h1>
+<p class="lead">Distilling several large audio transformers into small CNNs for edge devices</p>
 <article class="project">
+<!-- Un-comment when the PDF is in assets/pdf/ and the arXiv ID is known:
+<p class="links"><a href="/assets/pdf/ptrd_preprint.pdf"><b>[Preprint PDF]</b></a> &nbsp; <a href="https://arxiv.org/abs/XXXX.XXXXX"><b>[arXiv]</b></a></p>
+-->
+
 <ul>
+<li><strong>Authors:</strong> Mateo Mangialomini, Émilien René, Sébastien Leclaire, David Vidal, Nicolas Saunier (Polytechnique Montréal) and Olivier Caron-Grenier (Atelier7Hz)</li>
 <li><strong>Context:</strong> Master's thesis, Polytechnique Montréal × Atelier7Hz</li>
-<li><strong>Focus:</strong> Efficient audio tagging for low-power devices</li>
-<li><strong>Status:</strong> First-author paper in preparation for EUSIPCO 2027. The code is under NDA and will be released with the paper.</li>
+<li><strong>Status:</strong> Preprint, first author, targeting EUSIPCO 2027. The code is under NDA and will be released later.</li>
 <li><strong>Stack:</strong> PyTorch, Hydra, Optuna, ONNX, TensorRT</li>
 </ul>
-<p>Large audio transformers tag sounds accurately but are too heavy for edge hardware. This project distills an ensemble of them into small MobileNetV3 students (EfficientAT family) that can run on a Raspberry Pi 4B.</p>
+<p>Audio transformers pretrained on AudioSet (BEATs, EAT, AST, PaSST) reach state-of-the-art tagging accuracy, but with around 90M parameters they are too heavy for fixed acoustic monitoring stations. Small CNNs fit those devices and can come close to the transformers when distilled from them. Existing multi-teacher methods, however, either average the teachers' outputs, match their features one clip at a time, or fuse their relations into a single target computed within the mini-batch.</p>
+<figure style="text-align:center">
+  <img src="/assets/img/projects/ptrd_overview.png" alt="Overview of PTRD: teachers and student, a per-teacher relational branch with a memory bank, and the three loss terms"
+       style="width:100%; max-width:640px; background:#fff; border-radius:8px; padding:6px;">
+  <figcaption>Overview of PTRD. For each teacher <i>k</i>, the student feature is projected into a space where it matches that teacher's similarities to clips from a memory bank: a soft target compared with a KL divergence for multi-label data, and the contrastive (NCE) term of CRD for single-label data.</figcaption>
+</figure>
+
 <h2>Method</h2>
-<p>Each teacher gives the student two signals:</p>
+<p><strong>PTRD keeps one relational target per teacher.</strong> Teachers trained differently organize clips differently, so their relations are not fused into a single target. The student minimizes</p>
+<div class="math">$$\mathcal{L} = \mathcal{L}_{CE} + \alpha\,\mathcal{L}_{KD} + \beta \sum_{k=1}^{K} \mathcal{L}^{k}_{rel}$$</div>
+
 <ul>
-<li><strong>Logit distillation:</strong> the student matches the teachers' averaged predictions.</li>
-<li><strong>Per-teacher relational distillation:</strong> for each teacher, the student learns how a clip relates to many other clips in that teacher's own embedding space. These relations are soft targets drawn from a memory bank, so similar clips stay close instead of being pushed apart as hard negatives, unlike contrastive (CRD-style) objectives.</li>
+<li><strong>Multi-label data (soft relations).</strong> Clips that share some labels are related by degree. A linear head maps the student feature into the embedding space of each teacher. There it matches that teacher's soft similarities between the clip and thousands of other clips drawn from a memory bank (up to 16,384), compared with a KL divergence. A sharp teacher temperature keeps the target peaked on the clip itself while preserving how similar the other clips are.</li>
+<li><strong>Single-label data (contrastive).</strong> Two clips either share their label or they don't, so their relations are not graded. Here PTRD applies the contrastive term of CRD once per teacher, in a learned 128-dimensional space.</li>
+<li><strong>Logit distillation.</strong> The student also distills each teacher's predictions, weighted per clip by that teacher's confidence on the label (adapted from CA-MKD to multi-label data).</li>
 </ul>
-<p>Teachers: BEATs, AST, PaSST-S, EAT and EfficientAT mn10_as. A teacher is kept for a dataset only if it matches or beats mn10_as there. Students span widths from mn01 to mn10.</p>
-<h2>Evaluation</h2>
+<h2>Setup</h2>
 <ul>
-<li><strong>Datasets:</strong> FSD50K (multi-label, 200 classes), ESC-50 (single-label, 5-fold) and a private dataset of about 250 hours of aircraft flyovers recorded at six outdoor noise-monitoring stations.</li>
-<li><strong>Baselines:</strong> no KD, averaged-ensemble KD, CRD, RRD, MMKD, CA-MKD, C2E, AMRD and Whiten-MTD.</li>
-<li><strong>Fair protocol:</strong> every method gets the same 16-point quasi-random search over its loss weights. Selection uses the validation split. Final numbers use the held-out evaluation split, averaged over 3 seeds.</li>
+<li><strong>Teachers:</strong> AST, BEATs, EAT, PaSST-S and EfficientAT, each fine-tuned on each dataset.</li>
+<li><strong>Students:</strong> EfficientAT MobileNetV3 models from mn01 to mn10 (0.06–4.88M parameters, 18–548 MFLOPs per 10 s clip).</li>
+<li><strong>Datasets:</strong> FSD50K, AudioSet-20K, SONYC-UST-V2 (multi-label), ESC-50 (single-label), and a private dataset of about 250 hours of aircraft flyovers recorded at six outdoor noise-monitoring stations.</li>
+<li><strong>Nine baselines:</strong> single-teacher KD, CRD and RRD; multi-teacher AVER-KD, C2E, CA-MKD, MMKD, AMRD and Whiten-MTD.</li>
+<li><strong>Equal tuning budget:</strong> every method gets the same 16-point quasi-random (Sobol) search over its loss weights. Points are selected on validation, then retrained with 3 seeds.</li>
 </ul>
-<h2>Findings so far</h2>
+<h2>Results</h2>
+<table>
+<thead>
+<tr>
+<th>Dataset (metric)</th>
+<th style="text-align: center;">No KD</th>
+<th style="text-align: center;">Best baseline</th>
+<th style="text-align: center;">PTRD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FSD50K (mAP)</td>
+<td style="text-align: center;">60.12</td>
+<td style="text-align: center;">61.21 (C2E)</td>
+<td style="text-align: center;"><strong>61.69</strong></td>
+</tr>
+<tr>
+<td>ESC-50 (acc.)</td>
+<td style="text-align: center;">58.13</td>
+<td style="text-align: center;">67.70 (CRD)</td>
+<td style="text-align: center;"><strong>69.18</strong></td>
+</tr>
+<tr>
+<td>SONYC-UST (AUPRC)</td>
+<td style="text-align: center;">55.11</td>
+<td style="text-align: center;">57.21 (C2E)</td>
+<td style="text-align: center;"><strong>57.52</strong></td>
+</tr>
+<tr>
+<td>AudioSet-20K (mAP)</td>
+<td style="text-align: center;">21.43</td>
+<td style="text-align: center;"><strong>32.72</strong> (CA-MKD)</td>
+<td style="text-align: center;">32.42</td>
+</tr>
+</tbody>
+</table>
+<p class="note">mn04 student (mn01 on ESC-50), mean over 3 seeds.</p>
+
 <ul>
-<li><strong>Relational fusion works best.</strong> Keeping one soft relational target per teacher beats every multi-teacher baseline on FSD50K and sets a new state of the art for MobileNetV3 students on the FSD50K evaluation split.</li>
-<li><strong>Simple beats complex under an equal budget.</strong> Contrastive and relational methods outperform the more elaborate weighting schemes of CA-MKD and MMKD.</li>
-<li><strong>Teacher weighting barely matters.</strong> Confidence weighting of teachers adds only a small gain (about 0.07 mAP on FSD50K).</li>
-<li><strong>Gains depend on the capacity gap.</strong> Distillation helps most when the student is far below its teachers. On ESC-50, where the teachers are near-perfect, no method improves the student.</li>
+<li><strong>Ahead of nine distillation methods on FSD50K and ESC-50.</strong> PTRD beats the strongest of them by +0.48 mAP on FSD50K and +1.48 accuracy points on ESC-50. It is on par with the best on SONYC-UST and within 0.3 mAP of the best on AudioSet-20K.</li>
+<li><strong>Largest gains for the smallest students.</strong> At width 0.1, PTRD improves on training without distillation by +11.1 accuracy points on ESC-50 and +5.0 mAP on FSD50K. The gain shrinks as the student approaches its teachers.</li>
+<li><strong>The relational term does the work.</strong> On FSD50K, removing it costs 1.23 mAP, while removing logit distillation changes almost nothing. Replacing the soft target with a one-hot target costs 0.53 mAP, and confidence weighting of the teachers changes mAP by at most 0.02.</li>
+<li><strong>More accurate teachers are not always better teachers.</strong> PaSST is the second-best teacher, but it's the worst one to distill from alone, and adding it to the three others lowers mAP. AST, the weakest teacher, is the second-best one alone.</li>
+<li><strong>Distillation needs teachers that disagree.</strong> On the aircraft dataset, all methods stay within 0.7 points of no distillation: 14% of the validation clips are misclassified by all five teachers.</li>
 </ul>
 <h2>Compression (thesis)</h2>
 <p>The thesis extends the paper with deployment work: INT8 quantization (SmoothQuant, under 1 mAP loss), structured pruning and joint pruning-quantization, used to map the accuracy-compute trade-off for the Raspberry Pi 4B.</p>
@@ -63,11 +121,22 @@
 <li>Rewrote the inherited training pipeline for multi-label tagging, scene classification and flyover detection, including mixup that stays aligned with teacher targets during distillation. Removing unnecessary CPU-GPU synchronization made training <strong>13% faster</strong>.</li>
 <li>Pretrained a missing student width on AudioSet-2M to fill out the width sweep.</li>
 </ul>
-<p>Team: Mateo Mangialomini, Émilien René, Sébastien Leclaire, David Vidal, Nicolas Saunier (Polytechnique Montréal) and Olivier Caron-Grenier (Atelier7Hz).</p>
 </article>
 <p class="back"><a href="/projects/">&larr; All projects</a></p>
 </main>
-<footer>Layout inspired by <a href="https://jonbarron.info/">Jon Barron</a>'s website template.</footer>
 </div>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById("theme"),
+      mq=window.matchMedia("(prefers-color-scheme: dark)");
+  function cur(){return root.dataset.theme||(mq.matches?"dark":"light")}
+  function paint(){btn.textContent=cur()==="dark"?"☀ Light":"☾ Dark"}
+  btn.addEventListener("click",function(){
+    var t=cur()==="dark"?"light":"dark";root.dataset.theme=t;
+    try{localStorage.setItem("theme",t)}catch(e){}paint();
+  });
+  mq.addEventListener("change",paint);paint();
+})();
+</script>
 </body>
 </html>

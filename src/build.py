@@ -47,6 +47,14 @@ def page(title, body, path, desc=None):
         for t, u in NAV
     )
     full_title = NAME if path == "/" else f"{title} | {NAME}"
+    # load KaTeX only on pages that contain math ($$...$$ or \(...\))
+    katex = ""
+    if "$$" in body or "\\(" in body:
+        katex = """<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\\\(',right:'\\\\)',display:false}]})"></script>
+"""
     return f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -61,7 +69,7 @@ def page(title, body, path, desc=None):
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
-</head>
+{katex}</head>
 <body>
 <div class="wrap">
 <header class="top">
@@ -133,10 +141,29 @@ for f in sorted((SRC / "content/projects").glob("*.md")):
 projects.sort(key=lambda p: (p["importance"], p["title"]))
 
 
+THUMB_W, THUMB_H = 190, 130  # resting thumbnail box, keep in sync with style.css
+
+
+def thumb_size(name):
+    """Displayed size of a thumbnail fitted (not cropped) into the resting box.
+    The hover zoom in style.css uses it to cap how much each image grows."""
+    try:
+        from PIL import Image
+        with Image.open(ROOT / "assets/img/projects" / name) as im:
+            w, h = im.size
+    except Exception:
+        return THUMB_W, THUMB_H
+    s = min(THUMB_W / w, THUMB_H / h)
+    return round(w * s), round(h * s)
+
+
 def project_row(p):
-    img = (f'<img src="/assets/img/projects/{p["thumb"]}" alt="" loading="lazy">'
-           if p["thumb"] else "")
-    return f"""<div class="item">
+    img, style = "", ""
+    if p["thumb"]:
+        img = f'<img src="/assets/img/projects/{p["thumb"]}" alt="" loading="lazy">'
+        fw, fh = thumb_size(p["thumb"])
+        style = f' style="--fig-w:{fw};--fig-h:{fh}"'
+    return f"""<div class="item"{style}>
   <div class="thumb"><a href="/projects/{p['slug']}/">{img}</a></div>
   <div class="info">
     <a class="title" href="/projects/{p['slug']}/">{e(p['title'])}</a>
