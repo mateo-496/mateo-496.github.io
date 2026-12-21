@@ -15,6 +15,7 @@ home_projects: 4
 # thumbnail per project slug (file under /assets/img/projects/)
 thumbs:
   multi_teacher_kd: ptrd_overview.png
+  safety_gates: safety-gates-fig1.png
   turbo_compressor: turbo-assembly-open.jpg
   amr_genomes: amr-plate.jpg
   esc50_demo: esc50-demo.png

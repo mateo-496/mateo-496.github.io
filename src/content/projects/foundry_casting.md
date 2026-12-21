@@ -2,7 +2,7 @@
 layout: page
 title: Aluminium sand casting
 description: Designing, simulating and pouring an AlSi13 bird-feeder part in a 3D-printed sand mould
-importance: 3
+importance: 5
 category: /engineering
 related_publications: false
 ---

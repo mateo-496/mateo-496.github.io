@@ -2,7 +2,7 @@
 layout: page
 title: Turbo-compressor prototype
 description: Centrifugal compressor for a model jet engine, from analytical design and CFD to a 3D-printed test rig
-importance: 1
+importance: 3
 category: /engineering
 related_publications: false
 ---

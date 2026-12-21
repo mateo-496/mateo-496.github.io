@@ -2,7 +2,7 @@
 layout: page
 title: AlphaForge Datathon AWS x BNC
 description: Multi-agent geopolitical risk review of an investment portfolio, vibe-coded in 24 hours for the PolyFinances Datathon 2026
-importance: 5
+importance: 6
 category: /ML&AI
 related_publications: false
 ---

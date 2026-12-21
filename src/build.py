@@ -28,12 +28,22 @@ CAT_LABEL = dict(site["categories"])
 e = html.escape
 
 
+MATH = re.compile(r"\$\$.+?\$\$|\\\(.+?\\\)", re.S)
+
+
 def md(text):
-    return markdown.markdown(
-        text, extensions=["extra", "sane_lists", "md_in_html", "smarty"],
+    # keep $$...$$ and \(...\) away from Markdown (it would eat the backslashes
+    # and underscores), then put them back for KaTeX
+    saved = []
+    def stash(m):
+        saved.append(m.group(0))
+        return f"MATHSTASH{len(saved) - 1}X"
+    out = markdown.markdown(
+        MATH.sub(stash, text), extensions=["extra", "sane_lists", "md_in_html", "smarty"],
         extension_configs={"smarty": {"smart_quotes": False, "smart_dashes": False,
                                       "smart_ellipses": False}},
     )
+    return re.sub(r"MATHSTASH(\d+)X", lambda m: html.escape(saved[int(m.group(1))], quote=False), out)
 
 
 # ---------------------------------------------------------------- layout ----
@@ -225,11 +235,20 @@ def parse_bib(text):
 def build_publications():
     items = []
     for b in parse_bib((SRC / "data/papers.bib").read_text()):
+        names = []
+        for a in re.split(r"\s+and\s+", b.get("author", NAME)):
+            last, _, first = a.strip().strip("{}").partition(",")
+            n = e(f"{first.strip()} {last.strip()}".strip())
+            names.append(f"<b>{n}</b>" if n == e(NAME) else n)
+        authors = ", ".join(names)
+        title = (f'<a class="title" href="{b["url"]}">{e(b["title"])}</a>' if b.get("url")
+                 else f'<span class="title">{e(b["title"])}</span>')
         items.append(f"""<div class="item pub">
   <div class="thumb"><span class="badge">{e(b.get('abbr', ''))}</span></div>
   <div class="info">
-    <span class="title">{e(b['title'])}</span>
-    <div class="meta"><b>Mateo Mangialomini</b> &middot; {e(b.get('journal', ''))}, {e(b.get('year', ''))}</div>
+    {title}
+    <div class="meta">{authors} &middot; {e(b.get('journal', ''))}, {e(b.get('year', ''))}</div>
+    {f'<div class="links"><a href="{b["pdf"]}">[PDF]</a></div>' if b.get("pdf") else ''}
     <p>{e(b.get('abstract', ''))}</p>
   </div>
 </div>""")
