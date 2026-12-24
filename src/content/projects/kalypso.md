@@ -2,6 +2,7 @@
 layout: page
 title: Kalypso business simulation
 description: Ranked 1st of 11 teams on the simulator's combined scorecards, running a virtual boat manufacturer as CEO.
+date: "November 2023"
 importance: 7
 category: /business
 related_publications: false

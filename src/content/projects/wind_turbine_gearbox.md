@@ -2,6 +2,7 @@
 layout: page
 title: Wind turbine gearbox
 description: Detailed design and digital mock-up of a 200 kW planetary speed-increaser in 3DEXPERIENCE/CATIA
+date: "2023 – 2024"
 importance: 5
 category: /engineering
 related_publications: false

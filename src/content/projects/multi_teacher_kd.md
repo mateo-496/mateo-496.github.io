@@ -2,6 +2,7 @@
 layout: page
 title: Per-Teacher Relational Distillation for Efficient Audio Classification
 description: Distilling several large audio transformers into small CNNs for edge devices
+date: "2026 – present"
 importance: 1
 category: /research
 related_publications: false

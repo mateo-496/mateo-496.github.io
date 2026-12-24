@@ -2,6 +2,7 @@
 layout: page
 title: ESC-50 sound classification demo
 description: A self-taught end-to-end deep learning project, deployed as a live web app
+date: "Early 2026"
 importance: 5
 category: /ML&AI
 related_publications: false

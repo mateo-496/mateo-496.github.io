@@ -145,6 +145,7 @@ for f in sorted((SRC / "content/projects").glob("*.md")):
     projects.append({
         "slug": slug, "title": meta["title"], "desc": meta["description"],
         "importance": meta.get("importance", 99), "category": meta["category"],
+        "date": str(meta.get("date", "")),
         "body": convert_liquid(body),
         "thumb": site["thumbs"].get(slug),
     })
@@ -173,11 +174,12 @@ def project_row(p):
         img = f'<img src="/assets/img/projects/{p["thumb"]}" alt="" loading="lazy">'
         fw, fh = thumb_size(p["thumb"])
         style = f' style="--fig-w:{fw};--fig-h:{fh}"'
+    meta = " · ".join(x for x in [CAT_LABEL.get(p["category"], p["category"]), p["date"]] if x)
     return f"""<div class="item"{style}>
   <div class="thumb"><a href="/projects/{p['slug']}/">{img}</a></div>
   <div class="info">
     <a class="title" href="/projects/{p['slug']}/">{e(p['title'])}</a>
-    <div class="meta">{e(CAT_LABEL.get(p['category'], p['category']))}</div>
+    <div class="meta">{e(meta)}</div>
     <p>{e(p['desc'])}</p>
   </div>
 </div>"""

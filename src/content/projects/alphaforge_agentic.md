@@ -2,12 +2,13 @@
 layout: page
 title: AlphaForge Datathon AWS x BNC
 description: Multi-agent geopolitical risk review of an investment portfolio, vibe-coded in 24 hours for the PolyFinances Datathon 2026
+date: "November 2026"
 importance: 6
 category: /ML&AI
 related_publications: false
 ---
 
-- **Context:** PolyFinances Datathon 2026 (November 2026), team of four, vibe-coded in 36 hours
+- **Context:** PolyFinances Datathon 2026 (November 2026), team of four, vibe-coded in 24 hours
 - **Role:** Team lead and integrator: architecture, LLM layer, web app and pipeline
 - **Stack:** Python, AWS Bedrock (Converse API), CloudTrail Lake, S3, FastAPI, htmx, D3, Vercel
 

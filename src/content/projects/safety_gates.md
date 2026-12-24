@@ -2,6 +2,7 @@
 layout: page
 title: Cross-Metric Selection Bias and Adaptive Reuse in Safety Gates
 description: When the most accurate model that passes a safety check is the one most likely to be unsafe
+date: "Fall 2026"
 importance: 2
 category: /research
 related_publications: false

@@ -2,6 +2,7 @@
 layout: page
 title: Reed-Solomon codes
 description: TIPE presentation (in French) on the principle and use of Reed-Solomon error-correcting codes
+date: "2022 – 2023"
 importance: 5
 category: /maths
 related_publications: false
