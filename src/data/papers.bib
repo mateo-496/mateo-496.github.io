@@ -18,8 +18,8 @@
   bibtex_show = {true},
   title       = {Per-Teacher Relational Distillation for Efficient Audio Classification},
   author      = {Mangialomini, Mateo and René, Émilien and Leclaire, Sébastien and Vidal, David and Saunier, Nicolas and Caron-Grenier, Olivier},
-  journal     = {Under internal review, targeting EUSIPCO 2027},
-  year        = {2026},
+  journal     = {Under internal review},
+  year        = {targeting EUSIPCO 2027},
   url         = {/projects/multi_teacher_kd/},
   abstract    = {Small convolutional audio taggers approach large transformers when distilled from them, but multi-teacher distillation methods either average the teachers' outputs, match their features one clip at a time, or fuse their relations into a single target computed within the mini-batch. This paper proposes Per-Teacher Relational Distillation (PTRD), which keeps one relational target per teacher, whose form follows the label structure. For multi-label data, the student is mapped into the embedding space of each teacher and matches that teacher's soft similarities to other clips, drawn from a memory bank. For single-label data, this term is replaced by a per-teacher contrastive term in a learned space. Compared with nine distillation methods under an equal tuning budget, PTRD improves over the best one by 0.48 mAP on FSD50K and 1.48 accuracy points on ESC-50. On SONYC-UST, it is on par with the best baselines, and on AudioSet-20K within 0.3 mAP of the best.}
 }
