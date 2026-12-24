@@ -1,4 +1,4 @@
-I'm a Master's student in ML/AI at <a href="https://www.polymtl.ca/">Polytechnique Montréal</a>, in a double degree with Arts et Métiers ParisTech (mechanical, electrical and industrial engineering).
+I'm a Master's student in ML/AI at <a href="https://www.polymtl.ca/">Polytechnique Montréal</a>, in a double degree with <a href="https://artsetmetiers.fr/en">Arts et Métiers ParisTech</a> (mechanical, electrical and industrial engineering).
 
 My research, done with <a href="https://www.atelier7hz.com/wp/en/">Atelier7Hz</a>, focuses on making audio models small and fast enough to run on edge devices such as a Raspberry Pi. I work on multi-teacher knowledge distillation for sound event detection, urban acoustic scene classification and aircraft flyover detection, pruning and quantization and also on data augmentation (image and sound).
 
