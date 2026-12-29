@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
+  <title>Brandubh starting position: eight attackers around four defenders and the king</title>
+  <rect width="260" height="260" fill="#fff"/>
+  <path d="M40 4V256M4 40H256M76 4V256M4 76H256M112 4V256M4 112H256M148 4V256M4 148H256M184 4V256M4 184H256M220 4V256M4 220H256M4 4l36 36m0 -36l-36 36M220 4l36 36m0 -36l-36 36M4 220l36 36m0 -36l-36 36M220 220l36 36m0 -36l-36 36" fill="none" stroke="#222"/>
+  <rect x="4" y="4" width="252" height="252" fill="none" stroke="#222" stroke-width="3"/>
+  <g fill="#222">
+    <circle cx="130" cy="22" r="12.5"/>
+    <circle cx="130" cy="58" r="12.5"/>
+    <circle cx="22" cy="130" r="12.5"/>
+    <circle cx="58" cy="130" r="12.5"/>
+    <circle cx="202" cy="130" r="12.5"/>
+    <circle cx="238" cy="130" r="12.5"/>
+    <circle cx="130" cy="202" r="12.5"/>
+    <circle cx="130" cy="238" r="12.5"/>
+  </g>
+  <g fill="#fff" stroke="#222" stroke-width="2.5">
+    <circle cx="130" cy="94" r="11.5"/>
+    <circle cx="94" cy="130" r="11.5"/>
+    <circle cx="166" cy="130" r="11.5"/>
+    <circle cx="130" cy="166" r="11.5"/>
+    <circle cx="130" cy="130" r="14"/>
+  </g>
+  <path d="M130 122V138M122 130H138" stroke="#222" stroke-width="4"/>
+</svg>

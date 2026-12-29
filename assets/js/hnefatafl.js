@@ -1,0 +1,491 @@
+/* Brandubh (7x7 hnefatafl) for the project page: the rules, to show legal moves, and the board.
+   The engine is separate: my C++ code compiled to WebAssembly, in hnefatafl-engine.js.
+   No dependencies. The markup is in src/content/projects/hnefatafl.md. */
+"use strict";
+
+/* ------------------------------------------------------------------- rules */
+function taflRules() {
+  const N = 7, W = 9, WALL = -1, EMPTY = 0, ATT = 1, DEF = 2, KING = 3;
+  const DIRS = [-W, 1, W, -1];
+  const START = "...A......A......D...AADKDAA...D......A......A...";
+  const at = (r, c) => (r + 1) * W + c + 1;
+  const THRONE = at(3, 3), CORNERS = [at(0, 0), at(0, 6), at(6, 0), at(6, 6)];
+  const SQUARES = [];
+  for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) SQUARES.push(at(r, c));
+  const isCorner = new Uint8Array(W * W);
+  CORNERS.forEach(i => { isCorner[i] = 1; });
+  function parse(text, turn) {
+    const cells = new Int8Array(W * W).fill(WALL);
+    SQUARES.forEach((i, k) => { cells[i] = ".ADK".indexOf(text[k]); });
+    return { cells, turn: turn || ATT };
+  }
+  const key = b => b.turn + SQUARES.map(i => ".ADK"[b.cells[i]]).join("");
+  const mine = (cell, side) => side === ATT ? cell === ATT : cell >= DEF;
+
+  // A move is from * 128 + to. Only the king may stop on the throne or a corner;
+  // everyone may pass over the empty throne.
+  function moves(b) {
+    const { cells, turn } = b, out = [];
+    for (const from of SQUARES) {
+      const piece = cells[from];
+      if (piece <= EMPTY || !mine(piece, turn)) continue;
+      for (const d of DIRS) for (let to = from + d; cells[to] === EMPTY; to += d) {
+        if (piece !== KING) {
+          if (isCorner[to]) break;
+          if (to === THRONE) continue;
+        }
+        out.push(from * 128 + to);
+      }
+    }
+    return out;
+  }
+
+  // Plays the move in place and returns the captured squares, to undo it later.
+  function play(b, m) {
+    const { cells, turn } = b, from = m >> 7, to = m & 127, taken = [];
+    cells[to] = cells[from]; cells[from] = EMPTY;
+    for (const d of DIRS) {
+      const n = to + d, piece = cells[n];
+      if (piece <= EMPTY || mine(piece, turn)) continue;
+      const far = n + d;
+      let caught;
+      if (piece === KING) {
+        caught = n === THRONE ? DIRS.every(x => cells[n + x] === ATT)
+                              : cells[far] === ATT || isCorner[far] === 1;
+      } else {
+        caught = (cells[far] > EMPTY && mine(cells[far], turn)) || isCorner[far] === 1 ||
+                 (far === THRONE && cells[far] === EMPTY);
+      }
+      if (caught) { taken.push(n, piece); cells[n] = EMPTY; }
+    }
+    b.turn = 3 - turn;
+    return taken;
+  }
+  function undo(b, m, taken) {
+    const from = m >> 7, to = m & 127;
+    b.cells[from] = b.cells[to]; b.cells[to] = EMPTY;
+    for (let i = 0; i < taken.length; i += 2) b.cells[taken[i]] = taken[i + 1];
+    b.turn = 3 - b.turn;
+  }
+
+  // 0 while the game goes on, otherwise the winning side
+  function winner(b) {
+    for (const c of CORNERS) if (b.cells[c] === KING) return DEF;
+    return b.cells.includes(KING) ? 0 : ATT;
+  }
+
+  return { ATT, DEF, KING, THRONE, CORNERS, SQUARES, START, parse, key, moves, play, undo, winner };
+}
+if (typeof module !== "undefined") module.exports = taflRules;
+
+/* -------------------------------------------------------------------- page */
+if (typeof document !== "undefined") (function () {
+  const root = document.getElementById("tafl");
+  if (!root) return;
+  const T = taflRules(), $ = s => document.querySelector(s), radio = n => $(`input[name="${n}"]:checked`).value;
+  const boardEl = $("#tafl-board"), piecesEl = $("#tafl-pieces"), arrowEl = $("#tafl-arrow"), statusEl = $("#tafl-status");
+  const evalEl = $("#tafl-eval"), evalText = $("#tafl-eval-text"), infoEl = $("#tafl-info"), movesEl = $("#tafl-moves");
+  const undoBtn = $("#tafl-undo"), hintBtn = $("#tafl-hint"), newBtn = $("#tafl-new"), playBtn = $("#tafl-play");
+  const firstBtn = $("#tafl-first"), prevBtn = $("#tafl-prev"), nextBtn = $("#tafl-next"), lastBtn = $("#tafl-last");
+  const gameEl = $("#tafl-game"), noteEl = $("#tafl-note"), strips = { top: $("#tafl-top"), bottom: $("#tafl-bottom") };
+  const SPREAD = .15;   // how far from the best move the engine may stray when it varies its play
+  const LEVELS = { easy: { depth: 1, spread: SPREAD }, medium: { depth: 3 }, hard: { depth: 30, ms: 900 } };
+  const NAME = { [T.ATT]: "Attackers", [T.DEF]: "Defenders" };
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const cellName = k => "abcdefg"[k % 7] + (7 - Math.floor(k / 7));
+  const indexOf = new Map(T.SQUARES.map((i, k) => [i, k]));
+  const moveName = m => cellName(indexOf.get(m >> 7)) + "-" + cellName(indexOf.get(m & 127));
+
+  /* --- the engine, in a worker so that thinking never blocks the page --- */
+  let ticket = 0, waiting = null, broken = false;
+  const worker = new Worker(window.TAFL_ENGINE || "/assets/js/hnefatafl-engine.js");
+  worker.onmessage = ({ data }) => {
+    if (!waiting || data.id !== waiting.id) return;
+    const { done } = waiting; waiting = null; done(data.reply);
+  };
+  worker.onerror = () => { broken = true; draw(); };
+  function think({ depth, ms = 0, spread = 0 }, done) {
+    if (broken) return;
+    const network = useNet();
+    waiting = { id: ++ticket, done };
+    worker.postMessage({ id: ticket, request: {
+      position: T.key(board), earlier: Object.keys(seen).join(""),
+      // the formula counts in points, about 20 times larger than the network's output
+      depth, ms, spread: network ? spread : 20 * spread, use_network: network,
+    } });
+  }
+
+  /* --- state ---
+     line: every move of the game. log: the moves played on the board you see.
+     They differ while someone looks back at an earlier position. */
+  let mode, board, seen, line = [], log = [], over = null, selected = 0, hint = 0;
+  let playing = false, visible = true, timer, pieces, view = null;
+  const live = () => log.length === line.length;
+  const human = () => mode !== "play" ? 0 : radio("tafl-side") === "att" ? T.ATT : T.DEF;
+  const isOwn = p => p > 0 && (human() === T.ATT ? p === T.ATT : p !== T.ATT);
+  const yourTurn = () => !over && live() && board.turn === human();
+  // The trained network judges positions once it's loaded, unless the visitor picks the handwritten formula.
+  let netReady = false;
+  const useNet = () => netReady && (mode === "replay" || radio("tafl-judge") === "net");
+  function stop() { clearTimeout(timer); waiting = null; }
+
+  /* --- saved games: the bundled ones, and the visitor's own in this browser --- */
+  const KEY = "hnefatafl-games", squareAt = n => T.SQUARES["abcdefg".indexOf(n[0]) + 7 * (7 - n[1])];
+  let own = [];
+  // Turns "d7-b7 c4-c6" into moves, or null if one of them is illegal.
+  function readMoves(text) {
+    const b = T.parse(T.START), out = [];
+    for (const word of String(text).split(" ")) {
+      const [from, to] = word.split("-"), m = to ? squareAt(from) * 128 + squareAt(to) : NaN;
+      if (T.winner(b) || !T.moves(b).includes(m)) return null;
+      T.play(b, m); out.push(m);
+    }
+    return out;
+  }
+  const clean = list => (Array.isArray(list) ? list : []).filter(g => g && typeof g.title === "string" && readMoves(g.moves));
+  try { own = clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { own = []; }
+  const bundled = clean(window.TAFL_GAMES);
+  function listGames() {
+    const before = gameEl.value;
+    gameEl.textContent = "";
+    [["Your games", own, "own"], ["Engine games", bundled, "eng"]].forEach(([label, list, id]) => {
+      if (!list.length) return;
+      const group = document.createElement("optgroup"); group.label = label;
+      list.forEach((g, i) => group.appendChild(new Option(g.title, id + i)));
+      gameEl.appendChild(group);
+    });
+    gameEl.value = before.startsWith("eng") ? before : bundled.length ? "eng0" : "own0";
+  }
+  const chosen = () => (gameEl.value.startsWith("own") ? own : bundled)[+gameEl.value.slice(3)];
+  function saveGame() {
+    const moves = line.map(moveName).join(" ");
+    const won = over[0] === human(), when = new Date().toLocaleDateString("en", { day: "numeric", month: "short" });
+    own = own.filter(g => g.moves !== moves);
+    own.unshift({ title: `${when}: you ${won ? "won" : "lost"} as ${NAME[human()].toLowerCase()} (${line.length} moves)`,
+                  note: `against the engine on ${radio("tafl-level")}`, moves });
+    own = own.slice(0, 20);
+    try { localStorage.setItem(KEY, JSON.stringify(own)); } catch (e) { /* kept until the page closes */ }
+    listGames();
+  }
+
+  /* --- board --- */
+  let dragged = false;
+  const squares = T.SQUARES.map((i, k) => {
+    const b = document.createElement("button"), r = Math.floor(k / 7), c = k % 7;
+    b.type = "button"; b.className = "sq" + ((r + c) % 2 ? " dark" : ""); b.tabIndex = k === 3 ? 0 : -1;
+    if (T.CORNERS.includes(i)) b.classList.add("corner");
+    if (i === T.THRONE) b.classList.add("throne");
+    if (c === 0) b.dataset.rank = 7 - r;
+    if (r === 6 && c) b.dataset.file = "abcdefg"[c];
+    if (r === 6 && !c) b.appendChild(document.createElement("span")).textContent = "a";
+    b.addEventListener("click", () => { if (!dragged) tap(i); });
+    b.addEventListener("pointerdown", e => startDrag(e, b, i));
+    b.addEventListener("keydown", e => {
+      const step = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      if (e.key === "Escape") { selected = 0; draw(); }
+      if (!step) return;
+      e.preventDefault();
+      const to = k + step;
+      if (to < 0 || to > 48 || (Math.abs(step) === 1 && Math.floor(to / 7) !== r)) return;
+      b.tabIndex = -1; squares[to].tabIndex = 0; squares[to].focus();
+    });
+    boardEl.insertBefore(b, piecesEl);
+    return b;
+  });
+
+  function startDrag(e, b, i) {
+    dragged = false;
+    if (e.button || !yourTurn() || !isOwn(board.cells[i])) return;
+    const el = pieces.get(i), box = boardEl.getBoundingClientRect(), size = box.width / 7, id = e.pointerId;
+    b.setPointerCapture(id);
+    const move = ev => {
+      if (ev.pointerId !== id) return;
+      if (!dragged && Math.hypot(ev.clientX - e.clientX, ev.clientY - e.clientY) < 6) return;
+      if (!dragged) { dragged = true; selected = i; el.classList.add("drag"); draw(); }
+      el.style.transform = `translate(${ev.clientX - box.left - size / 2}px, ${ev.clientY - box.top - size / 2}px)`;
+    };
+    const end = ev => {
+      if (ev.pointerId !== id) return;
+      b.removeEventListener("pointermove", move); b.removeEventListener("pointerup", end); b.removeEventListener("pointercancel", end);
+      if (!dragged) return;
+      const c = Math.floor((ev.clientX - box.left) / size), r = Math.floor((ev.clientY - box.top) / size);
+      const to = c >= 0 && c < 7 && r >= 0 && r < 7 ? T.SQUARES[r * 7 + c] : 0, m = i * 128 + to;
+      const legal = ev.type === "pointerup" && to && yourTurn() && T.moves(board).includes(m);
+      place(el, legal ? to : i); el.getBoundingClientRect(); el.classList.remove("drag");
+      if (legal) step(m, true); else draw();
+      setTimeout(() => { dragged = false; });
+    };
+    b.addEventListener("pointermove", move); b.addEventListener("pointerup", end); b.addEventListener("pointercancel", end);
+  }
+
+  function place(el, i) {
+    const k = indexOf.get(i);
+    el.style.transform = `translate(${(k % 7) * 100}%, ${Math.floor(k / 7) * 100}%)`;
+  }
+  function addPiece(i, p) {
+    const el = document.createElement("span");
+    el.className = "piece " + ["", "att", "def", "king"][p];
+    el.appendChild(document.createElement("i"));
+    place(el, i); piecesEl.appendChild(el); pieces.set(i, el);
+  }
+  function setPieces() {
+    piecesEl.textContent = ""; pieces = new Map();
+    for (const i of T.SQUARES) if (board.cells[i] > 0) addPiece(i, board.cells[i]);
+  }
+
+  function outcome() {
+    const w = T.winner(board), other = 3 - board.turn;
+    if (w === T.DEF) return [w, "the king reached a corner"];
+    if (w === T.ATT) return [w, "the king is captured"];
+    if (seen[T.key(board)] >= 3) return [board.turn, NAME[other].toLowerCase() + " repeated the position a third time"];
+    if (!T.moves(board).length) return [other, NAME[board.turn].toLowerCase() + " have no legal move"];
+    return null;
+  }
+
+  function record(m) {
+    const side = board.turn, taken = T.play(board, m), k = T.key(board);
+    seen[k] = (seen[k] || 0) + 1; log.push({ m, taken, side });
+    return taken;
+  }
+  // Plays one move on the board. fresh: a new move, not one from the game's record.
+  function step(m, fresh) {
+    stop();
+    const taken = record(m), el = pieces.get(m >> 7), to = m & 127;
+    if (fresh) line.push(m);
+    pieces.delete(m >> 7); pieces.set(to, el); place(el, to);
+    for (let i = 0; i < taken.length; i += 2) {
+      const gone = pieces.get(taken[i]);
+      pieces.delete(taken[i]); gone.classList.add("gone"); setTimeout(() => gone.remove(), 400);
+    }
+    over = outcome();
+    if (fresh && over && human()) saveGame();
+    settle();
+  }
+  function stepBack() {
+    const { m, taken } = log.pop(), from = m >> 7, to = m & 127, el = pieces.get(to);
+    seen[T.key(board)]--; T.undo(board, m, taken);
+    pieces.delete(to); pieces.set(from, el); place(el, from);
+    for (let i = 0; i < taken.length; i += 2) addPiece(taken[i], taken[i + 1]);
+    over = null;
+  }
+  function settle() { selected = 0; hint = 0; draw(); drawInputs(log[log.length - 1] || null); next(); }
+
+  function go(n) {
+    stop();
+    if (n === log.length + 1) return step(line[log.length]);
+    if (n === log.length - 1) stepBack();
+    else {
+      board = T.parse(T.START); seen = { [T.key(board)]: 1 }; log = [];
+      line.slice(0, n).forEach(record);
+      over = outcome(); setPieces();
+    }
+    settle();
+  }
+  function reset() {
+    stop(); infoEl.textContent = "";
+    const g = mode === "replay" ? chosen() : null;
+    line = g ? readMoves(g.moves) : []; playing = mode === "watch" && !calm;
+    noteEl.textContent = g && g.note ? g.note[0].toUpperCase() + g.note.slice(1) + "." : "";
+    view = null;
+    go(0);
+  }
+  function takeBack() {
+    stop();
+    do { stepBack(); line.pop(); } while (log.length && board.turn !== human());
+    infoEl.textContent = ""; settle();
+  }
+
+  // Decides what happens after each change: replay on, let the engine move, or wait.
+  function next() {
+    clearTimeout(timer);
+    const rate = () => { if (!over) think({ depth: 4 }, r => { view = r; drawEval(); }); };
+    if (!live()) {
+      if (playing) timer = setTimeout(() => { if (visible) step(line[log.length]); }, 1000);
+      return rate();
+    }
+    if (over && mode === "watch" && playing) { timer = setTimeout(() => { if (visible) reset(); }, 5000); return; }
+    if (over || mode === "replay") { if (playing) { playing = false; draw(); } return rate(); }
+    if (mode === "watch" ? !playing || !visible : board.turn === human()) return rate();
+    const began = Date.now();
+    const opts = mode === "watch" ? (log.length < 6 ? { depth: 2, spread: SPREAD } : { depth: 5 })
+                                  : log.length < 2 ? { depth: 2, spread: SPREAD } : LEVELS[radio("tafl-level")];
+    think(opts, r => {
+      timer = setTimeout(() => {
+        view = r;
+        infoEl.textContent = `${r.depth} move${r.depth > 1 ? "s" : ""} deep, ${r.positions.toLocaleString("en")} positions`;
+        step(r.from * 128 + r.to, true);
+      }, Math.max(0, (mode === "watch" ? 1000 : 450) - (Date.now() - began)));
+    });
+  }
+
+  function tap(i) {
+    if (!yourTurn()) return;
+    const m = selected * 128 + i;
+    if (selected && T.moves(board).includes(m)) return step(m, true);
+    selected = isOwn(board.cells[i]) && i !== selected ? i : 0;
+    draw();
+  }
+
+  /* --- drawing --- */
+  function draw() {
+    const yours = yourTurn(), legal = selected ? T.moves(board) : [], last = log[log.length - 1];
+    squares.forEach((b, k) => {
+      const i = T.SQUARES[k], p = board.cells[i], target = legal.includes(selected * 128 + i);
+      b.classList.toggle("sel", i === selected);
+      b.classList.toggle("target", target);
+      b.classList.toggle("last", !!last && (i === last.m >> 7 || i === (last.m & 127)));
+      b.classList.toggle("own", yours && isOwn(p));
+      b.setAttribute("aria-label", cellName(k) + ", " + ["empty", "attacker", "defender", "king"][p] +
+        (i === selected ? ", selected" : target ? ", you can move here" : ""));
+    });
+    drawArrow();
+    statusEl.setAttribute("aria-live", mode === "play" ? "polite" : "off");
+    statusEl.textContent = broken && mode !== "replay" && !over ? "The engine couldn't load. Replays still work."
+      : over ? `${NAME[over[0]]} win: ${over[1]}.`
+      : !live() ? `Move ${log.length} of ${line.length}.`
+      : hint ? `Hint: ${moveName(hint)}.`
+      : mode === "play" ? (yours ? `Your move. You play the ${NAME[human()].toLowerCase()}.` : "The engine is thinking.")
+      : `${NAME[board.turn]} to move.`;
+    root.dataset.mode = mode;
+    undoBtn.disabled = !live() || !log.some(x => x.side === human());
+    hintBtn.disabled = !yours;
+    firstBtn.disabled = prevBtn.disabled = !log.length;
+    nextBtn.disabled = lastBtn.disabled = live();
+    playBtn.hidden = mode === "play" && live() && !over;
+    playBtn.classList.toggle("on", playing);
+    playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+    drawStrips(); drawMoves(); drawEval();
+  }
+  function drawStrips() {
+    const lost = { [T.ATT]: 0, [T.DEF]: 0 };
+    log.forEach(x => { lost[3 - x.side] += x.taken.length / 2; });
+    if (over && T.winner(board) === T.ATT) lost[T.DEF]--;   // the king isn't shown among the soldiers
+    const near = human() || T.ATT;
+    for (const [el, side] of [[strips.bottom, near], [strips.top, 3 - near]]) {
+      const [disc, name, took] = el.children;
+      disc.className = "disc " + (side === T.ATT ? "att" : "def");
+      name.innerHTML = mode === "replay" ? `<b>${NAME[side]}</b>`
+        : `<b>${side === human() ? "You" : "Engine"}</b> ${NAME[side].toLowerCase()}${mode === "play" && side !== human() ? ", " + radio("tafl-level") : ""}`;
+      const n = lost[3 - side], cls = side === T.ATT ? "def" : "att";
+      took.innerHTML = (`<i class="disc ${cls}"></i>`).repeat(n);
+      took.setAttribute("aria-label", `${n} captured`);
+      el.classList.toggle("turn", !over && board.turn === side);
+      el.classList.toggle("won", !!over && over[0] === side);
+    }
+  }
+  let listed = "";
+  function drawMoves() {
+    const now = line.join();
+    if (now !== listed) {
+      listed = now; movesEl.textContent = "";
+      const b = T.parse(T.START);
+      let row;
+      line.forEach((m, n) => {
+        if (n % 2 === 0) { row = document.createElement("li"); movesEl.appendChild(row); }
+        const btn = document.createElement("button"), taken = T.play(b, m).length / 2;
+        btn.type = "button"; btn.textContent = moveName(m) + (taken ? " \u00d7" + (taken > 1 ? taken : "") : "");
+        btn.setAttribute("aria-label", `Move ${n + 1}, ${moveName(m)}${taken ? `, captures ${taken}` : ""}`);
+        btn.addEventListener("click", () => { playing = false; go(n + 1); });
+        row.appendChild(btn);
+      });
+    }
+    let cur = null;
+    movesEl.querySelectorAll("button").forEach((b, n) => {
+      const on = n === log.length - 1;
+      b.classList.toggle("cur", on);
+      if (on) { cur = b; b.setAttribute("aria-current", "true"); } else b.removeAttribute("aria-current");
+    });
+    if (!cur) { movesEl.scrollTop = movesEl.scrollLeft = 0; return; }
+    const a = movesEl.getBoundingClientRect(), c = cur.getBoundingClientRect();
+    if (c.top < a.top || c.bottom > a.bottom) movesEl.scrollTop += c.top - a.top - a.height / 2;
+    if (c.left < a.left || c.right > a.right) movesEl.scrollLeft += c.left - a.left - a.width / 2;
+  }
+  function drawArrow() {
+    if (!hint) { arrowEl.textContent = ""; return; }
+    const xy = i => { const k = indexOf.get(i); return [k % 7 + .5, Math.floor(k / 7) + .5]; };
+    const [x1, y1] = xy(hint >> 7), [x2, y2] = xy(hint & 127), len = Math.hypot(x2 - x1, y2 - y1);
+    const deg = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+    arrowEl.innerHTML = `<path transform="translate(${x1} ${y1}) rotate(${deg})" d="M.3-.09H${len - .32}V-.25L${len} 0 ${len - .32} .25V.09H.3z"/>`;
+  }
+  function drawEval() {
+    const byNet = useNet(), v = view, sure = v && v.win;
+    const p = over ? (over[0] === T.ATT ? 1 : 0) : !v ? .5 : sure ? (v.win > 0 ? 1 : 0) : byNet ? v.chance : 1 / (1 + Math.exp(-v.lead / 20));
+    evalEl.style.setProperty("--share", over ? p : Math.min(.96, Math.max(.04, p)));
+    evalEl.parentElement.classList.toggle("flip", human() === T.DEF);
+    const who = (sure ? v.win : v ? v.lead : 0) > 0 ? "Attackers" : "Defenders";
+    evalText.textContent = over ? "Game over" : !v ? "" : sure ? who + " can force a win"
+      : byNet ? `The network gives the attackers a ${Math.round(100 * p)}% chance`
+      : Math.abs(v.lead) < 5 ? "About even" : `${who} ahead by ${Math.abs(v.lead).toFixed(1)}`;
+  }
+
+  /* --- the network's inputs, following the game --- */
+  const planes = [["att", T.ATT], ["def", T.DEF], ["king", T.KING]].map(([id, piece]) => {
+    const el = $("#tafl-plane-" + id);
+    return { piece, cells: T.SQUARES.map(() => el.appendChild(document.createElement("i"))) };
+  });
+  const turnCell = $("#tafl-plane-turn").appendChild(document.createElement("i")), changeEl = $("#tafl-changes");
+  function drawInputs(last) {
+    const from = last ? last.m >> 7 : 0, to = last ? last.m & 127 : 0;
+    const moved = last ? board.cells[to] : 0, taken = last ? last.taken : [];
+    for (const pl of planes) pl.cells.forEach((el, k) => {
+      const i = T.SQUARES[k];
+      let changed = pl.piece === moved && (i === from || i === to);
+      for (let j = 0; j < taken.length; j += 2) if (taken[j] === i && taken[j + 1] === pl.piece) changed = true;
+      el.className = (board.cells[i] === pl.piece ? "on" : "") + (changed ? " changed" : "");
+    });
+    turnCell.className = (board.turn === T.ATT ? "on" : "") + (last ? " changed" : "");
+    const n = 3 + taken.length / 2;
+    changeEl.textContent = last
+      ? `The last move changed ${n} of the 148 inputs: the square it left, the square it reached${taken.length ? `, ${taken.length / 2} captured` : ""} and the side to move.`
+      : "Play a move on the board above and see which inputs change.";
+  }
+
+  /* --- controls --- */
+  root.addEventListener("change", e => {
+    if (e.target.name === "tafl-mode") { mode = radio("tafl-mode"); reset(); }
+    else if (e.target.name === "tafl-side" || e.target === gameEl) reset();
+    else if (e.target.name === "tafl-level") draw();
+    else if (e.target.name === "tafl-judge") rejudge();
+  });
+  function rejudge() { stop(); view = null; draw(); next(); }
+  const browse = f => () => { playing = false; go(f()); };
+  firstBtn.addEventListener("click", browse(() => 0));
+  prevBtn.addEventListener("click", browse(() => log.length - 1));
+  nextBtn.addEventListener("click", browse(() => log.length + 1));
+  lastBtn.addEventListener("click", browse(() => line.length));
+  playBtn.addEventListener("click", () => {
+    playing = !playing; stop();
+    if (playing && live() && over) return mode === "watch" ? reset() : go(0);
+    draw(); next();
+  });
+  // Left and right arrows step through the moves, except on the board and in the setup fields.
+  root.addEventListener("keydown", e => {
+    if (!e.target.closest("#tafl-moves, .tafl-nav")) return;
+    const n = log.length + (e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0);
+    if (n === log.length || n < 0 || n > line.length) return;
+    e.preventDefault(); playing = false; go(n);
+  });
+  newBtn.addEventListener("click", reset);
+  undoBtn.addEventListener("click", takeBack);
+  hintBtn.addEventListener("click", () => {
+    hintBtn.disabled = true; statusEl.textContent = "Looking for a good move.";
+    think({ depth: 30, ms: 600 }, r => { hint = r.from * 128 + r.to; view = r; selected = hint >> 7; draw(); });
+  });
+  if ("IntersectionObserver" in window) new IntersectionObserver(es => {
+    const now = es[es.length - 1].isIntersecting; if (now === visible) return;
+    visible = now;
+    if (mode !== "play" || playing) { if (visible) next(); else stop(); }
+  }).observe(root);
+  mode = radio("tafl-mode");
+  listGames();
+  reset();
+
+  // To use another network, replace the text file. If it can't be read, the engine uses the handwritten formula.
+  (window.TAFL_NETWORK ? Promise.resolve(window.TAFL_NETWORK)
+    : fetch("/assets/data/hnefatafl-network.txt").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }))
+    .then(text => { worker.postMessage({ network: text }); netReady = true; rejudge(); })
+    .catch(() => {
+      $('input[name="tafl-judge"][value="hand"]').checked = true;
+      $('input[name="tafl-judge"][value="net"]').disabled = true; rejudge();
+    });
+})();

@@ -1,0 +1,97 @@
+---
+layout: page
+title: Hnefatafl engine
+description: A viking board game you can play here, and the Stockfish-style engine I'm building for it
+date: "December 2026 – present"
+importance: 5
+category: /ML&AI
+related_publications: false
+---
+
+<link rel="stylesheet" href="/assets/css/hnefatafl.css">
+
+<section id="tafl" data-mode="play" aria-label="Play Brandubh">
+<div class="tafl-main">
+<div class="tafl-strip" id="tafl-top"><i class="disc def"></i><span>Engine</span><span class="took" role="img" aria-label="0 captured"></span></div>
+<div class="tafl-bar" aria-hidden="true"><div id="tafl-eval"></div></div>
+<div id="tafl-board" role="group" aria-label="Board, 7 by 7. Use the arrow keys to move between squares and Enter to choose."><div id="tafl-pieces" aria-hidden="true"></div><svg id="tafl-arrow" viewBox="0 0 7 7" aria-hidden="true"></svg></div>
+<div class="tafl-strip" id="tafl-bottom"><i class="disc att"></i><span>You</span><span class="took" role="img" aria-label="0 captured"></span></div>
+</div>
+<div class="tafl-panel">
+<div class="tafl-tabs" role="group" aria-label="What to do"><div class="seg"><label><input type="radio" name="tafl-mode" value="play" checked>Play</label><label><input type="radio" name="tafl-mode" value="watch">Watch</label><label><input type="radio" name="tafl-mode" value="replay">Replay</label></div></div>
+<div class="tafl-setup">
+<fieldset class="for-play"><legend>Your side</legend><div class="seg"><label><input type="radio" name="tafl-side" value="att" checked><i class="disc att"></i>Attackers</label><label><input type="radio" name="tafl-side" value="def"><i class="disc def"></i>Defenders</label></div></fieldset>
+<fieldset class="for-play"><legend>Engine level</legend><div class="seg"><label><input type="radio" name="tafl-level" value="easy">Easy</label><label><input type="radio" name="tafl-level" value="medium" checked>Medium</label><label><input type="radio" name="tafl-level" value="hard">Hard</label></div></fieldset>
+<fieldset class="not-replay"><legend>Engine judges positions with</legend><div class="seg"><label><input type="radio" name="tafl-judge" value="net" checked>Network</label><label><input type="radio" name="tafl-judge" value="hand">My formula</label></div></fieldset>
+<label class="field for-replay">Past game <select id="tafl-game"></select></label>
+<p id="tafl-note" class="for-replay"></p>
+<button type="button" id="tafl-new" class="not-replay">New game</button>
+</div>
+<ol id="tafl-moves" aria-label="Moves"></ol>
+<div class="tafl-nav" role="group" aria-label="Step through the game"><button type="button" id="tafl-first" aria-label="First position"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h2v12H4zM16 4v12L7 10z"/></svg></button><button type="button" id="tafl-prev" aria-label="Previous move"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4v12L5 10z"/></svg></button><button type="button" id="tafl-play" aria-label="Play" hidden><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6.3v7.4l5.8-3.7z"/></svg><svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg></button><button type="button" id="tafl-next" aria-label="Next move"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l9-6z"/></svg></button><button type="button" id="tafl-last" aria-label="Latest position"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4h2v12h-2zM4 4v12l9-6z"/></svg></button></div>
+<div class="tafl-foot">
+<p id="tafl-status" role="status">The board needs JavaScript.</p>
+<small><span id="tafl-eval-text"></span><span id="tafl-info"></span></small>
+<div class="tafl-acts for-play"><button type="button" id="tafl-undo">Undo</button><button type="button" id="tafl-hint">Hint</button></div>
+</div>
+</div>
+</section>
+
+**How to play.** This is Brandubh, the 7×7 version of hnefatafl. Drag a piece, or tap it and then a marked square.
+
+- **Defenders** win if the king reaches a corner. **Attackers** win if they capture him.
+- Every piece slides any distance in a straight line, like a rook. Only the king may stop on the centre square or a corner.
+- Trap an enemy piece between two of yours to capture it. A corner or the empty centre can stand in for one of them.
+- The king is captured by two attackers, or one attacker and a corner. On the centre square it takes four.
+- Making the same position occur a third time loses.
+
+Games you finish are saved in your browser, under Replay.
+
+## The project
+
+- **Context:** Personal project, December 2026 – present
+- **Stack:** C++20 for the rules and search, PyTorch for training
+- **Goal:** an engine built like Stockfish: a fast search, with a small neural network to judge positions
+- **Code:** [github.com/mateo-496/hnefatafl](https://github.com/mateo-496/hnefatafl)
+- **Status:** the search works, and the first network beats my handwritten evaluation
+
+The game above is the real engine: my C++ code, compiled to WebAssembly, with the network I trained. It runs entirely in your browser. You can switch the network for my handwritten formula to compare them. The formula counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are next to him.
+
+## How it searches
+
+The engine looks several moves ahead, assuming both sides play their best, and skips moves that can't change the answer (alpha-beta pruning). It also remembers positions it has already searched. Five moves ahead from the start, it judges about 138,000 positions instead of 41.8 million.
+
+## How the network sees the board
+
+The network reads 148 zeros and ones: one per square for the attackers, the defenders and the king, plus one for the side to move. Two small hidden layers (64 and 32 units) turn them into a single number, the attackers' chance of winning.
+
+<figure class="tafl-fig">
+<div class="planes"><div><b>Attackers</b><div class="plane" id="tafl-plane-att"></div></div><div><b>Defenders</b><div class="plane" id="tafl-plane-def"></div></div><div><b>King</b><div class="plane" id="tafl-plane-king"></div></div><div><b>Turn</b><div class="plane" id="tafl-plane-turn"></div></div></div>
+<p id="tafl-changes"></p>
+<figcaption>The inputs for the game on the board above. Blue is 1, and a thick outline marks what the last move changed.</figcaption>
+</figure>
+
+A move changes only a few inputs, so the first and largest layer can be updated instead of recomputed. Stockfish uses the same idea, called NNUE (efficiently updatable neural network), to judge positions fast enough for a deep search.
+
+## First result
+
+I trained the network on the engine's own games, using the scores its search found. Then it replaced the handwritten evaluation in a 400-game match, with both sides looking 4 moves ahead.
+
+<figure class="tafl-fig">
+<div class="tafl-score">
+<div>200 games with the network attacking<div class="row2"><span class="net" style="width:62.7%">Network 62.7%</span><span class="old">37.3%</span></div></div>
+<div>200 games with the network defending (handwritten evaluation: 0.5%)<div class="row2"><span class="net" style="width:99.5%">Network 99.5%</span><span class="old" style="padding:0"></span></div></div>
+</div>
+<figcaption>Share of points won by the network (blue) and the handwritten evaluation (grey).</figcaption>
+</figure>
+
+Overall the network scored **81.1%** (± 3.4). The handwritten evaluation won only 0.5% when it had to attack, against 62.7% for the network in the same role.
+
+## Next steps
+
+- Repeat the loop: the stronger engine plays new games, and the next network learns from them.
+- Train a much larger network and distil it into the small one, which is close to my [thesis work](/projects/multi_teacher_kd/).
+- Move up to Copenhagen hnefatafl, on an 11×11 board.
+
+<script defer src="/assets/js/hnefatafl-games.js"></script>
+<script defer src="/assets/js/hnefatafl.js"></script>

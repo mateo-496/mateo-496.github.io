@@ -1,0 +1,95 @@
+/* Article layout for one post: your site's look with the Transformer Circuits structure.
+   Loaded from the post itself; every rule is scoped to pages that contain
+   <div class="circuits">, so the rest of the site is untouched. */
+
+body:has(.circuits){
+  --col:680px;             /* text column: between your 820px page and the circuits 560px */
+  --wide:1000px;           /* wide figures */
+  --text:#333; --soft-rule:#ddd; --cite:var(--link);
+  font-size:16.5px; line-height:1.7; color:var(--text);
+}
+:root[data-theme=dark] body:has(.circuits){--text:#d8d8d8;--soft-rule:#3a3e45;--cite:var(--link)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) body:has(.circuits){--text:#d8d8d8;--soft-rule:#3a3e45;--cite:var(--link)}}
+
+/* page frame: full-width top bar, centred column */
+body:has(.circuits) main{padding-bottom:40px}
+body:has(.circuits) main > *,
+body:has(.circuits) article.project > *{max-width:var(--col);margin-left:auto;margin-right:auto}
+
+/* title: very large, then a full-width rule */
+body:has(.circuits) main > h1{font-size:44px;line-height:1.12;font-weight:700;
+  color:var(--fg);padding:50px 0 34px;margin-top:0;margin-bottom:0;position:relative}
+body:has(.circuits) main > h1::after{content:"";position:absolute;left:50%;bottom:0;width:100vw;transform:translateX(-50%);
+  border-bottom:1px solid var(--soft-rule)}
+body:has(.circuits) main > .lead{display:none}            /* the description is for the projects list only */
+body:has(.circuits) .back{font-size:15px}
+
+/* full-bleed helper: hero figure and byline span the page, content stays centred */
+body:has(.circuits) article.project > .bleed,
+body:has(.circuits) article.project > .byline{max-width:none;width:100vw;margin-left:calc(50% - 50vw);margin-right:calc(50% - 50vw)}
+
+/* hero figure between title and byline */
+body:has(.circuits) article.project > .hero{padding:60px 22px;border-bottom:1px solid var(--soft-rule);margin-top:0;margin-bottom:0}
+body:has(.circuits) .hero > *{max-width:var(--wide);margin-left:auto;margin-right:auto}
+
+/* byline: small uppercase labels, rule below */
+body:has(.circuits) article.project > .byline{display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px 40px;
+  padding:26px max(22px,calc((100vw - var(--col)) / 2)) 30px;
+  border:0;border-bottom:1px solid var(--soft-rule);font-size:15px;line-height:1.6;margin-top:0;margin-bottom:40px}
+body:has(.circuits) .byline .k{display:block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+
+
+/* status line and contents: quiet text, no boxes */
+body:has(.circuits) .status{background:none;border:0;padding:0;font-size:14px;color:var(--faint);font-style:italic}
+body:has(.circuits) .toc{background:none;border:0;padding:0;font-size:15px;color:var(--muted)}
+body:has(.circuits) .toc p{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}
+body:has(.circuits) .toc strong{font-weight:400}
+body:has(.circuits) .toc a{color:var(--muted)}
+body:has(.circuits) .toc a:hover{color:var(--link)}
+
+/* headings */
+body:has(.circuits) .project h2{font-size:27px;line-height:1.25;font-weight:700;color:var(--fg);
+  margin-top:56px;margin-bottom:20px;padding-bottom:8px;border-bottom:1px solid var(--soft-rule)}
+body:has(.circuits) .project h3{font-size:19px;font-weight:700;color:var(--fg);margin-top:40px;margin-bottom:10px}
+body:has(.circuits) .project p{margin:0 0 1.15em}
+
+/* summary: prose, not a box */
+body:has(.circuits) .callout{padding:12px 20px}
+
+/* citations and footnotes */
+body:has(.circuits) a.footnote-ref{font-size:12px;color:var(--cite);padding:0 1px}
+body:has(.circuits) sup{line-height:0}
+body:has(.circuits) .footnote{font-size:14px;line-height:1.6;color:var(--muted);margin-top:70px}
+body:has(.circuits) .footnote hr{border-top:1px solid var(--soft-rule)}
+
+/* figures: optional bold title above, caption below, wide ones break out of the column */
+body:has(.circuits) .fig{margin:40px auto}
+body:has(.circuits) .fig .fig-title{font-size:15px;font-weight:700;color:var(--fg);margin-bottom:10px}
+body:has(.circuits) .fig figcaption{font-size:14px;line-height:1.55;color:var(--muted);text-align:left;margin-top:12px}
+body:has(.circuits) .fig.wide{max-width:none;width:min(var(--wide),calc(100vw - 44px));margin-left:50%;transform:translateX(-50%)}
+body:has(.circuits) .ph{border:1px solid var(--soft-rule);border-radius:8px;background:none}
+
+/* asides */
+body:has(.circuits) .note{border-left:0;padding:0;font-size:14px;line-height:1.6;color:var(--muted)}
+
+/* inline code like the article's token names */
+body:has(.circuits) .project code{font-size:.85em;background:var(--code);padding:1px 4px;border-radius:3px}
+
+/* tables: small, horizontal rules only */
+body:has(.circuits) .project table{font-size:14px;line-height:1.5;border-collapse:collapse;margin:28px auto}
+body:has(.circuits) .project th,body:has(.circuits) .project td{border:0;border-bottom:1px solid var(--soft-rule);padding:6px 12px;background:none}
+body:has(.circuits) .project thead th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);
+  font-weight:500;border-bottom:1px solid var(--fg)}
+body:has(.circuits) table.grouped{border-top:1px solid var(--fg);border-bottom:1px solid var(--fg)}
+body:has(.circuits) table.grouped tr.group th{font-size:11px;letter-spacing:.06em;text-transform:uppercase;font-weight:500;
+  color:var(--faint);padding-top:16px;border-bottom:1px solid var(--soft-rule)}
+body:has(.circuits) table.grouped tr.group ~ tr:nth-child(odd) td{background:none}
+body:has(.circuits) table.grouped tr:not(.group) td:first-child{padding-left:12px}
+body:has(.circuits) table.grouped tbody:last-child tr:last-child td{border-bottom:0}
+
+@media (max-width:700px){
+  body:has(.circuits) main > h1{font-size:32px;padding-top:30px}
+  body:has(.circuits) article.project > .byline{grid-template-columns:1fr}
+  body:has(.circuits) .project h2{font-size:23px}
+}
+body:has(.circuits) .byline-note{grid-column:1/-1;font-size:12px;color:var(--faint);margin-top:14px}
