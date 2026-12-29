@@ -5,6 +5,7 @@ Reads  src/site.yml, src/data/*, src/content/*  and writes the HTML pages
 into the repository root (index.html, projects/, cv/, publications/, 404.html).
 `assets/` is hand-managed and never touched.
 """
+import hashlib
 import html
 import re
 import shutil
@@ -108,10 +109,21 @@ def page(title, body, path, desc=None):
 """
 
 
+def versioned(html):
+    """Adds ?v=... to the site's own css, js and data files. It changes when the file does,
+    so browsers never mix a new page with an old copy of its files."""
+    def stamp(m):
+        path = ROOT / m[1].lstrip("/")
+        if not path.is_file():
+            raise SystemExit(f"missing file: {m[1]}")
+        return f'"{m[1]}?v={hashlib.md5(path.read_bytes()).hexdigest()[:8]}"'
+    return re.sub(r'"(/assets/[^"?]+\.(?:css|js|txt|json))"', stamp, html)
+
+
 def write(rel, content):
     out = ROOT / rel
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(content, encoding="utf-8")
+    out.write_text(versioned(content), encoding="utf-8")
 
 
 def contact_bar():

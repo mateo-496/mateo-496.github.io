@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css">
+<link rel="stylesheet" href="/assets/css/style.css?v=d2861f20">
 </head>
 <body>
 <div class="wrap">
@@ -23,8 +23,8 @@
 <h1>Hnefatafl (Viking Chess) engine</h1>
 <p class="lead">A viking board game you can play here, and the Stockfish-style engine I&#x27;m building for it</p>
 <article class="project">
-<p><link rel="stylesheet" href="/assets/css/hnefatafl.css"></p>
-<section id="tafl" data-mode="play" aria-label="Play Brandubh">
+<p><link rel="stylesheet" href="/assets/css/hnefatafl.css?v=2cc19681"></p>
+<section id="tafl" data-mode="play" data-engine="/assets/js/hnefatafl-engine.js?v=afdbf475" data-network="/assets/data/hnefatafl-network.txt?v=d2dc59db" aria-label="Play Brandubh">
 <div class="tafl-main">
 <div class="tafl-strip" id="tafl-top"><i class="disc def"></i><span>Engine</span><span class="busy" hidden><i></i><span></span></span><span class="took" role="img" aria-label="0 captured"></span></div>
 <div class="tafl-bar" aria-hidden="true"><div id="tafl-eval"></div></div>
@@ -33,7 +33,7 @@
 </div>
 <div class="tafl-panel">
 <div class="tafl-tabs" role="group" aria-label="What to do"><div class="seg"><label><input type="radio" name="tafl-mode" value="play" checked>Play</label><label><input type="radio" name="tafl-mode" value="watch">Watch</label><label><input type="radio" name="tafl-mode" value="replay">Replay</label></div></div>
-<div class="tafl-head"><label class="switch" title="Show the engine's best lines"><input type="checkbox" id="tafl-lines-on" autocomplete="off" aria-label="Show the engine's best lines"><i></i></label><b id="tafl-chance">–</b><small><span id="tafl-eval-text">Attackers' chance</span><span id="tafl-info"></span></small><button type="button" id="tafl-gear" aria-label="Engine settings" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h6v2H3zM14 5h3v2h-3zM10 3h2.5v6H10zM3 13h3v2H3zM11 13h6v2h-6zM7 11h2.5v6H7z"/></svg></button></div>
+<div class="tafl-head"><label class="switch" title="Show the engine's best lines"><input type="checkbox" id="tafl-lines-on" autocomplete="off" aria-label="Show the engine's best lines"><i></i></label><b id="tafl-chance">–</b><small><span id="tafl-eval-text">Attackers' chance</span><span id="tafl-info"></span><span id="tafl-search" class="busy" hidden><i></i><b></b></span></small><button type="button" id="tafl-gear" aria-label="Engine settings" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h6v2H3zM14 5h3v2h-3zM10 3h2.5v6H10zM3 13h3v2H3zM11 13h6v2h-6zM7 11h2.5v6H7z"/></svg></button></div>
 <ol id="tafl-lines" aria-label="Best lines" hidden></ol>
 <div class="tafl-pick for-replay"><select id="tafl-game" aria-label="Past game"></select><p id="tafl-note" class="for-replay"></p></div>
 <div class="tafl-mid">
@@ -46,6 +46,7 @@
 <div class="tafl-more">
 <label>Depth when it plays <output id="tafl-depth-text" for="tafl-depth">3 moves</output><input type="range" id="tafl-depth" min="1" max="12" value="3" autocomplete="off"></label>
 <label>Time limit per move <select id="tafl-time" autocomplete="off"><option value="1000" selected>1 second</option><option value="3000">3 seconds</option><option value="10000">10 seconds</option><option value="30000">30 seconds</option><option value="0">No limit</option></select></label>
+<label>Depth of lines and hints <output id="tafl-aim-text" for="tafl-aim">6 moves</output><input type="range" id="tafl-aim" min="1" max="12" value="6" autocomplete="off"></label>
 <label>Lines shown <output id="tafl-count-text" for="tafl-count">3</output><input type="range" id="tafl-count" min="1" max="5" value="3" autocomplete="off"></label>
 </div>
 </div>
@@ -89,6 +90,13 @@
 </figure>
 
 <p>A move changes only a few inputs, so the first and largest layer can be updated instead of recomputed. Stockfish uses the same idea, called NNUE (efficiently updatable neural network), to judge positions fast enough for a deep search.</p>
+<h2>How it got stronger</h2>
+<p>Each version adds one thing to the one before. I let them play each other with the same thinking time for every move, so a better idea only counts if it's also fast enough. A version that is 100 Elo stronger scores about 64%, and 200 Elo about 76%.</p>
+<figure class="tafl-fig">
+<div id="elo">This chart needs JavaScript.</div>
+<figcaption>Black: search and handwritten formula. Blue: neural networks. The thin line is the 95% error bar, and the pale band is the step from the version before. <span id="elo-conditions"></span></figcaption>
+</figure>
+
 <h2>First result</h2>
 <p>I trained the network on the engine's own games, using the scores its search found. Then it replaced the handwritten evaluation in a 400-game match, with both sides looking 4 moves ahead.</p>
 <figure class="tafl-fig">
@@ -106,8 +114,9 @@
 <li>Train a much larger network and distil it into the small one, which is close to my <a href="/projects/multi_teacher_kd/">thesis work</a>.</li>
 <li>Move up to Copenhagen hnefatafl, on an 11×11 board.</li>
 </ul>
-<script defer src="/assets/js/hnefatafl-games.js"></script>
-<script defer src="/assets/js/hnefatafl.js"></script>
+<script defer src="/assets/js/hnefatafl-elo.js?v=1469860f"></script>
+<script defer src="/assets/js/hnefatafl-games.js?v=52add271"></script>
+<script defer src="/assets/js/hnefatafl.js?v=ba0851a4"></script>
 </article>
 <p class="back"><a href="/projects/">&larr; All projects</a></p>
 </main>

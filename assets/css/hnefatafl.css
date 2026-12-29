@@ -58,8 +58,11 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.disc.att,.tafl-bar){border-color:#8a8a8a}}
 .tafl-strip .took{display:flex;margin-left:auto}
 .tafl-strip .took .disc{width:16px;height:16px;margin-left:-5px}
+#tafl-search{display:flex;align-items:center;gap:5px;color:var(--link);font-variant-numeric:tabular-nums}
+#tafl-search b{font-weight:400}
+#tafl-search i{width:11px;height:11px}
 .tafl-strip .busy{display:flex;align-items:center;gap:6px;color:var(--link);white-space:nowrap;font-variant-numeric:tabular-nums}
-.busy i{flex:none;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--link);border-radius:50%;animation:tafl-turn .8s linear infinite}
+.busy i{box-sizing:border-box;flex:none;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--link);border-radius:50%;animation:tafl-turn .8s linear infinite}
 @keyframes tafl-turn{to{transform:rotate(1turn)}}
 .tafl-strip.turn>.disc{outline:2px solid var(--link);outline-offset:2px}
 .tafl-strip.won span b::after{content:" won";color:var(--link)}
@@ -217,3 +220,36 @@
 .tafl-score .old{background:var(--code);color:var(--fg);padding:4px 8px;text-align:right;flex:1;min-width:0;white-space:nowrap;border:1px solid var(--border)}
 
 @media (max-width:700px){.planes{gap:8px 10px}}
+
+/* Elo ladder */
+.elo-chart{--dot:var(--fg);border-top:1px solid var(--border)}
+#elo .elo-row,.elo-axis{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em;column-gap:18px;align-items:center;width:100%}
+#elo .elo-row{appearance:none;margin:0;padding:0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+#elo .elo-row.on{background:var(--soft)}
+#elo .elo-row:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.elo-row.net{--dot:var(--t-on)}
+.elo-name{padding:9px 0 9px 6px;line-height:1.3}
+.elo-name b,.elo-name small{display:block}
+.elo-name small{font-size:13px;color:var(--muted)}
+.elo-track{position:relative;align-self:stretch;min-height:22px}
+.elo-grid i{position:absolute;top:0;bottom:0;width:1px;background:var(--border)}
+.elo-gain,.elo-error{position:absolute;top:50%}
+.elo-gain{height:10px;margin-top:-5px;background:var(--dot);opacity:.2}
+.elo-error{height:2px;margin-top:-1px;background:var(--dot)}
+.elo-dot{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 2px var(--bg)}
+.elo-value{font-weight:700;font-variant-numeric:tabular-nums}
+.elo-axis{color:var(--muted);padding-top:4px}
+.elo-axis span{font-size:13px}
+.elo-axis .elo-track span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
+.elo-info{min-height:3.2em;margin:.7em 0 .4em}
+.elo-table summary{cursor:pointer;color:var(--link)}
+.elo-table[open]{overflow-x:auto}
+@media (max-width:620px){
+  #elo .elo-row{grid-template-columns:minmax(0,1fr) auto;padding:9px 6px 6px}
+  .elo-name{padding:0}
+  .elo-row .elo-track{grid-area:2/1/3/3;height:24px;margin:4px 12px 0}
+  .elo-axis{grid-template-columns:minmax(0,1fr);padding:4px 6px 0}
+  .elo-axis>span:not(.elo-track){display:none}
+  .elo-axis .elo-track{margin:0 12px}
+  .elo-info{min-height:4.8em}
+}

@@ -91,6 +91,8 @@ if (typeof document !== "undefined") (function () {
   const SPREAD = .15;   // how far from the best move the engine may stray when it varies its play
   const nowBtn = $("#tafl-now"), threatBtn = $("#tafl-threat"), hereBtn = $("#tafl-here"), backBtn = $("#tafl-back");
   const linesEl = $("#tafl-lines"), linesOn = $("#tafl-lines-on"), countEl = $("#tafl-count"), countText = $("#tafl-count-text");
+  const aimEl = $("#tafl-aim"), aimText = $("#tafl-aim-text");   // how deep the lines and hints go
+  const searchEl = $("#tafl-search");
   const actsEl = $(".tafl-acts"), menuBtn = $("#tafl-menu"), gearBtn = $("#tafl-gear");
   const LEVELS = { easy: { depth: 1, ms: 1000 }, medium: { depth: 3, ms: 1000 }, hard: { depth: 12, ms: 1000 } };
   const depthEl = $("#tafl-depth"), depthText = $("#tafl-depth-text"), timeEl = $("#tafl-time");
@@ -103,7 +105,7 @@ if (typeof document !== "undefined") (function () {
   /* --- the engine, in a worker so that thinking never blocks the page --- */
   let ticket = 0, waiting = null, running = null, broken = false, worker, network = null;
   function startWorker() {
-    worker = new Worker(window.TAFL_ENGINE || "/assets/js/hnefatafl-engine.js");
+    worker = new Worker(window.TAFL_ENGINE || root.dataset.engine);
     worker.onmessage = ({ data }) => {
       if (running && data.id === running.id) running = null;
       if (!waiting || data.id !== waiting.id) return;
@@ -145,22 +147,22 @@ if (typeof document !== "undefined") (function () {
   const strength = () => level() || `depth ${depthEl.value}, ${+timeEl.value ? timeEl.value / 1000 + " s" : "no time limit"}`;
   // The engine's move being searched: when it began, the depth in progress and the best move so far.
   let thinking = null;
-  function stop() { clearTimeout(timer); waiting = null; thinking = null; drawBusy(); }
+  // The hint or threat being searched, with the best answer so far.
+  let helping = null;
+  // The search for lines: when it began on this position, and the depth in progress.
+  let digging = null;
+  function stop() { clearTimeout(timer); waiting = null; thinking = null; helping = digging = null; drawBusy(); }
 
   /* --- engine lines ---
      found: the lines of one position, searched deeper and deeper while it stays on the board. */
-  const MAX_DEPTH = 12, BUDGET = 8000;
-  let found = { key: "", depth: 0, list: [] }, budget;
+  let found = { key: "", depth: 0, list: [] };
   function analyse() {
     const key = T.key(board) + countEl.value;
     if (found.key !== key) found = { key, depth: 0, list: [] };
-    clearTimeout(budget);
-    budget = setTimeout(() => {   // enough for this position: free the processor
-      if (!waiting || !waiting.lines) return;
-      waiting = null; worker.terminate(); running = null; startWorker(); drawLines();
-    }, BUDGET);
+    digging = { began: Date.now(), depth: 0 };
     const deepen = d => {
-      if (d > MAX_DEPTH || (found.list[0] && found.list[0].win)) return drawLines();
+      if (d > +aimEl.value || (found.list[0] && found.list[0].win)) { digging = null; drawBusy(); return drawLines(); }
+      digging.depth = d; drawBusy();
       think({ depth: d, ms: 0, lines: +countEl.value }, list => {
         found = { key, depth: d, list }; view = list[0]; draw(); deepen(d + 1);
       });
@@ -403,7 +405,7 @@ if (typeof document !== "undefined") (function () {
     step(r.from * 128 + r.to, true);
   }
 
-  // The spinner next to the engine's name. Short searches don't show it, so it never flickers.
+  // The spinners, next to the engine's name when it plays and in the panel for lines and hints. Short searches don't show it, so it never flickers.
   let ticking = 0;
   function drawBusy() {
     clearTimeout(ticking);
@@ -414,7 +416,10 @@ if (typeof document !== "undefined") (function () {
       if (on) busy.lastChild.textContent = (thinking.depth ? `depth ${thinking.depth}, ` : "") + Math.floor(time / 1000) + " s";
     }
     nowBtn.hidden = !(show && thinking.best);
-    if (thinking) ticking = setTimeout(drawBusy, 300);
+    const search = helping || digging, wait = search ? Date.now() - search.began : 0, on = wait >= 300 && !broken;
+    searchEl.hidden = !on; infoEl.hidden = on;
+    if (on) searchEl.lastChild.textContent = `Depth ${search.depth} of ${aimEl.value}, ${Math.floor(wait / 1000)} s`;
+    if (thinking || search) ticking = setTimeout(drawBusy, 300);
   }
 
   function tap(i) {
@@ -453,7 +458,8 @@ if (typeof document !== "undefined") (function () {
     root.dataset.mode = mode;
     undoBtn.disabled = !live() || !log.some(x => x.side === human());
     hintBtn.disabled = threatBtn.disabled = !yours;
-    hintBtn.textContent = hint && hint.kind === "piece" ? "Show move" : "Hint";
+    hintBtn.textContent = helping && helping.kind === "piece" ? "Show now" : hint && hint.kind === "piece" ? "Show move" : "Hint";
+    threatBtn.textContent = helping && helping.kind === "threat" ? "Show now" : "Threat";
     backBtn.hidden = !peek; actsEl.hidden = !!peek;
     hereBtn.hidden = over || (mode === "play" && live());
     // Before the first move, the menu takes the place of the empty move list.
@@ -559,7 +565,7 @@ if (typeof document !== "undefined") (function () {
     evalEl.parentElement.classList.toggle("flip", human() === T.DEF);
     chanceEl.textContent = over || !v ? "\u2013" : Math.round(100 * p) + "%";
     evalText.textContent = over ? "Game over" : sure ? `${v.win > 0 ? "Attackers" : "Defenders"} can force a win` : "Attackers' chance";
-    if (linesFit() && found.depth) infoEl.textContent = `Depth ${found.depth}${waiting ? "\u2026" : ""}`;
+    if (linesFit() && found.depth) infoEl.textContent = `Depth ${found.depth}`;
     else if (linesOn.checked && /^Depth/.test(infoEl.textContent)) infoEl.textContent = "";
   }
 
@@ -589,7 +595,7 @@ if (typeof document !== "undefined") (function () {
   root.addEventListener("change", e => {
     if (e.target.name === "tafl-mode") { mode = radio("tafl-mode"); reset(); }
     else if (e.target.name === "tafl-side" || e.target === gameEl) reset();
-    else if (e.target === linesOn || e.target === countEl) {
+    else if ([linesOn, countEl, aimEl].includes(e.target)) {
       if (!thinking) { stop(); leavePeek(); }
       infoEl.textContent = ""; draw(); if (!thinking) next();
     }
@@ -600,8 +606,10 @@ if (typeof document !== "undefined") (function () {
   });
   depthEl.addEventListener("input", showSettings);
   countEl.addEventListener("input", showSettings);
+  aimEl.addEventListener("input", showSettings);
   function showSettings() {
     countText.textContent = countEl.value;
+    aimText.textContent = aimEl.value + (aimEl.value === "1" ? " move" : " moves");
     depthText.textContent = depthEl.value + (depthEl.value === "1" ? " move" : " moves");
     document.querySelectorAll('input[name="tafl-level"]').forEach(b => { b.checked = b.value === level(); });
   }
@@ -649,25 +657,46 @@ if (typeof document !== "undefined") (function () {
     if (r) { stop(); playReply(r); }
   });
   undoBtn.addEventListener("click", takeBack);
+  // Hints and threats are searched to the depth in the settings. Pressing the button again
+  // shows the best answer so far.
+  function help(kind) {
+    if (helping && helping.kind === kind) { if (helping.best) showHelp(); return; }
+    stop();
+    helping = { kind, best: null, began: Date.now(), depth: 1 };
+    draw();
+    const aim = +aimEl.value;
+    const deepen = d => {
+      helping.depth = d; drawBusy();
+      statusEl.textContent = `Looking for a ${kind === "threat" ? "threat" : "good move"}, depth ${d} of ${aim}.`;
+      think({ depth: d, ms: 0, flip: kind === "threat" }, r => {
+        helping.best = r;
+        if (r.win || d >= aim) showHelp(); else deepen(d + 1);
+      });
+    };
+    deepen(1);
+  }
+  function showHelp() {
+    const { kind, best } = helping;
+    stop();
+    if (kind === "piece") view = best;
+    hint = { kind, m: best.from * 128 + best.to }; selected = 0;
+    draw();
+    if (linesOn.checked) next();
+  }
   // The first press shows which piece to move, the second one where.
   hintBtn.addEventListener("click", () => {
     if (hint && hint.kind === "piece") { hint.kind = "move"; selected = hint.m >> 7; return draw(); }
-    const show = m => { hint = { kind: "piece", m }; selected = 0; draw(); };
-    if (linesFit() && found.list.length) return show(found.list[0].moves[0]);
-    hintBtn.disabled = true; statusEl.textContent = "Looking for a good move.";
-    think({ depth: 30, ms: 600 }, r => { view = r; show(r.from * 128 + r.to); if (linesOn.checked) next(); });
+    if (!helping && linesFit() && found.list.length) { hint = { kind: "piece", m: found.list[0].moves[0] }; selected = 0; return draw(); }
+    hint = null; help("piece");
   });
   threatBtn.addEventListener("click", () => {
     if (hint && hint.kind === "threat") { hint = null; return draw(); }
-    threatBtn.disabled = true; statusEl.textContent = "Looking for a threat.";
-    think({ depth: 5, ms: 600, flip: true }, r => {
-      hint = { kind: "threat", m: r.from * 128 + r.to }; selected = 0; draw(); if (linesOn.checked) next();
-    });
+    hint = null; help("threat");
   });
   if ("IntersectionObserver" in window) new IntersectionObserver(es => {
     const now = es[es.length - 1].isIntersecting; if (now === visible) return;
     visible = now;
-    if (mode !== "play" || playing) { if (visible) next(); else stop(); }
+    if (mode !== "play" || playing || (linesOn.checked && !thinking)) { if (visible) next(); else { stop(); draw(); } }
   }).observe(root);
   mode = radio("tafl-mode");
   startWorker();
@@ -677,7 +706,7 @@ if (typeof document !== "undefined") (function () {
 
   // To use another network, replace the text file. Without it, the engine can't play.
   (window.TAFL_NETWORK ? Promise.resolve(window.TAFL_NETWORK)
-    : fetch("/assets/data/hnefatafl-network.txt").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }))
+    : fetch(root.dataset.network).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }))
     .then(text => { network = text; worker.postMessage({ network }); if (waiting) send(); })
     .catch(() => { broken = true; draw(); });
 })();
