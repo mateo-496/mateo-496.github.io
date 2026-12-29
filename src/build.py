@@ -222,6 +222,20 @@ def build_projects():
 
 
 # ------------------------------------------------------------------ home ----
+def margin_icons():
+    """The project icons that fade in and out beside the home page (assets/js/margin-icons.js).
+    A project needs src/icons/<slug>.svg and a name in icon_labels, in site.yml."""
+    links = "\n".join(
+        f'<a href="/projects/{p["slug"]}/">{(SRC / "icons" / (p["slug"] + ".svg")).read_text().strip()}'
+        f'<span>{e(site["icon_labels"][p["slug"]])}</span></a>'
+        for p in projects
+        if p["slug"] in site["icon_labels"] and (SRC / "icons" / (p["slug"] + ".svg")).is_file())
+    return f'''<div id="margin-icons" hidden>
+{links}
+</div>
+<script defer src="/assets/js/margin-icons.js"></script>'''
+
+
 def build_home():
     about = md((SRC / "content/about.md").read_text())
     locs = "<br>".join(e(l) for l in site["locations"])
@@ -239,7 +253,8 @@ def build_home():
 </section>
 <h2>Selected projects</h2>
 {top}
-<p class="more"><a href="/projects/">All projects &rarr;</a></p>"""
+<p class="more"><a href="/projects/">All projects &rarr;</a></p>
+{margin_icons()}"""
     write("index.html", page(NAME, body, "/"))
 
 
