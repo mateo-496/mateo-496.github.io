@@ -61,19 +61,21 @@ Games you finish are saved in your browser, under Replay.
 - **Stack:** C++20 for the rules and search, PyTorch for training
 - **Goal:** an engine built like Stockfish: a fast search, with a small neural network to judge positions
 - **Code:** [github.com/mateo-496/hnefatafl](https://github.com/mateo-496/hnefatafl)
-- **Status:** the search works, and the first network beats my handwritten evaluation
+- **Status:** the engine has improved through three rounds of playing against itself. Next is the full 11×11 game
 
-The game above is the real engine: my C++ code, compiled to WebAssembly, with the network I trained. It runs entirely in your browser. Turn on the switch above the moves to see its best lines, and tap one to play it out on the board. The settings next to it change how far the engine looks, for how long, and how many lines it shows.
+The game above is the real engine: my C++ code, compiled to WebAssembly, with the strongest network so far. It runs entirely in your browser. Turn on the switch above the moves to see its best lines, and tap one to play it out on the board. The settings next to it change how far the engine looks, for how long, and how many lines it shows.
 
-Before the network, the engine used a formula I wrote by hand. It counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are next to him.
+Before the networks, the engine judged positions with a formula I wrote by hand. It counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are around him.
 
 ## How it searches
 
-The engine looks several moves ahead, assuming both sides play their best, and skips moves that can't change the answer (alpha-beta pruning). It also remembers positions it has already searched. Five moves ahead from the start, it judges about 138,000 positions instead of 41.8 million.
+The engine looks several moves ahead, assuming both sides play their best, and skips moves that can't change the answer (alpha-beta pruning). It searches one move ahead, then two, then three, and each search tells the next one which moves to try first. It also remembers positions it has already searched.
+
+Five moves ahead from the start, there are 41.8 million positions to judge. The engine needs about 185,000 to find the same answer.
 
 ## How the network sees the board
 
-The network reads 148 zeros and ones: one per square for the attackers, the defenders and the king, plus one for the side to move. Two small hidden layers (64 and 32 units) turn them into a single number, the attackers' chance of winning.
+The network reads 148 zeros and ones: one per square for the attackers, the defenders and the king, plus one for the side to move. Two small hidden layers (64 and 32 units) turn them into a single number, the attackers' chance of winning. That makes 11,649 weights in all.
 
 <figure class="tafl-fig">
 <div class="planes"><div><b>Attackers</b><div class="plane" id="tafl-plane-att"></div></div><div><b>Defenders</b><div class="plane" id="tafl-plane-def"></div></div><div><b>King</b><div class="plane" id="tafl-plane-king"></div></div><div><b>Turn</b><div class="plane" id="tafl-plane-turn"></div></div></div>
@@ -81,36 +83,45 @@ The network reads 148 zeros and ones: one per square for the attackers, the defe
 <figcaption>The inputs for the game on the board above. Blue is 1, and a thick outline marks what the last move changed.</figcaption>
 </figure>
 
-A move changes only a few inputs, so the first and largest layer can be updated instead of recomputed. Stockfish uses the same idea, called NNUE (efficiently updatable neural network), to judge positions fast enough for a deep search.
+At most 14 of the 148 inputs are 1: thirteen pieces and the turn. So the engine skips the zeros and only adds up the weights of the pieces on the board, which made it about 20 times faster than the plain calculation. Stockfish goes one step further: it keeps that sum and updates it after each move, an idea called NNUE (efficiently updatable neural network). My network is small enough to do without.
+
+## How it learns
+
+No human games are involved. The first network learned from about 5,000 games that the engine played against itself with the handwritten formula. Then the loop starts:
+
+1. **Play.** The best network plays 10,000 games against itself, looking 4 moves ahead. Each game starts with a few random moves, so they are all different.
+2. **Learn.** A new network learns to predict, from the board alone, what the search found 4 moves later and who won in the end.
+3. **Compete.** The new network plays 2,000 games against the best one, and takes its place if it's stronger.
+
+Each network starts from what the previous one could only see by searching. That is how it can become better than the formula it first learned from.
 
 ## How it got stronger
 
-Each version adds one thing to the one before. I let them play each other with the same thinking time for every move, so a better idea only counts if it's also fast enough. A version that is 100 Elo stronger scores about 64%, and 200 Elo about 76%.
+Each version adds one thing to the one before. They play each other with the same thinking time for every move, so a better idea only counts if it's also fast enough.
 
 <figure class="tafl-fig">
+<ul class="elo-legend">
+<li><i class="key dot"></i>Handwritten formula</li>
+<li><i class="key dot net"></i>Neural network</li>
+<li><i class="key gain"></i>Gained since the version before</li>
+<li><i class="key error"></i>Margin of error</li>
+</ul>
 <div id="elo">This chart needs JavaScript.</div>
-<figcaption>Black: search and handwritten formula. Blue: neural networks. The thin line is the 95% error bar, and the pale band is the step from the version before. <span id="elo-conditions"></span></figcaption>
+<figcaption><b>Strength of each version, in Elo.</b> Further right is stronger, and the first version counts as 0. Choose a row for its details. A lead of 100 Elo means scoring about 64% of the points, and 200 Elo about 76%. The real strength is 95% likely to be within the margin of error. <span id="elo-conditions"></span></figcaption>
 </figure>
 
-## First result
+- **Better search: +126.** The same formula, but looking further ahead in the same time.
+- **Better formula: +63.** This was the last thing I taught it by hand.
+- **First network: +176.** The biggest step, although the network takes longer to judge a position than the formula.
+- **Self-play: +97.** These three networks have the same size and speed as the first one. Only the games they learned from are different.
 
-I trained the network on the engine's own games, using the scores its search found. Then it replaced the handwritten evaluation in a 400-game match, with both sides looking 4 moves ahead.
-
-<figure class="tafl-fig">
-<div class="tafl-score">
-<div>200 games with the network attacking<div class="row2"><span class="net" style="width:62.7%">Network 62.7%</span><span class="old">37.3%</span></div></div>
-<div>200 games with the network defending (handwritten evaluation: 0.5%)<div class="row2"><span class="net" style="width:99.5%">Network 99.5%</span><span class="old" style="padding:0"></span></div></div>
-</div>
-<figcaption>Share of points won by the network (blue) and the handwritten evaluation (grey).</figcaption>
-</figure>
-
-Overall the network scored **81.1%** (± 3.4). The handwritten evaluation won only 0.5% when it had to attack, against 62.7% for the network in the same role.
+The last round added just 8 Elo, too little to be sure of. Part of the reason may be the game itself: the better both sides play, the more the defenders win. When the two latest networks played each other, the defenders won 93% of 2,000 games, which leaves little room to show which network is better.
 
 ## Next steps
 
-- Repeat the loop: the stronger engine plays new games, and the next network learns from them.
-- Train a much larger network and distil it into the small one, which is close to my [thesis work](/projects/multi_teacher_kd/).
-- Move up to Copenhagen hnefatafl, on an 11×11 board.
+- **Copenhagen hnefatafl, on an 11×11 board.** It has more pieces and more rules, so there should be much more to learn. The board and the search already work at that size. The king's capture by four attackers, the shieldwall, the edge fort and the encirclement are still to do.
+- **Learning from a larger network.** I trained one with 2.4 million weights, too slow for the search but a better judge. On games neither had seen, it reached 82% against 71% for the small one, where 100% would be perfect prediction. The next step is to pass on what it knows, which is close to my [thesis work](/projects/multi_teacher_kd/).
+- **Inputs that depend on the king.** An attacker matters more or less depending on where the king is. Giving the network this directly should help it without slowing it down much.
 
 <script defer src="/assets/js/hnefatafl-elo.js"></script>
 <script defer src="/assets/js/hnefatafl-games.js"></script>

@@ -1,0 +1,13 @@
+{
+  "openings": 500, "ms": 20,
+  "versions": [
+    {"name": "Minimax", "note": "Tries every move and counts pieces", "network": false, "elo": 0, "low": 0, "high": 0, "depth": 2.9, "positions": 65773},
+    {"name": "Alpha-beta", "note": "Skips moves that can't change the answer", "network": false, "elo": 100, "low": 88, "high": 111, "gain": 100, "gain_low": 88, "gain_high": 111, "score": 63.6, "depth": 4, "positions": 54710},
+    {"name": "Position memory", "note": "Remembers positions and tries good moves first", "network": false, "elo": 126, "low": 115, "high": 139, "gain": 27, "gain_low": 17, "gain_high": 35, "score": 53.8, "depth": 4.2, "positions": 51067},
+    {"name": "Better formula", "note": "Also looks at how freely the king can move", "network": false, "elo": 189, "low": 175, "high": 203, "gain": 62, "gain_low": 54, "gain_high": 72, "score": 57.8, "depth": 4.2, "positions": 50647},
+    {"name": "First network", "note": "A neural network replaces the formula", "network": true, "elo": 365, "low": 347, "high": 380, "gain": 176, "gain_low": 163, "gain_high": 188, "score": 72.7, "depth": 3.9, "positions": 31519},
+    {"name": "Self-play 1", "note": "Learned from 10,000 games of the first network", "network": true, "elo": 410, "low": 389, "high": 429, "gain": 45, "gain_low": 34, "gain_high": 55, "score": 57.3, "depth": 3.8, "positions": 29551},
+    {"name": "Self-play 2", "note": "Learned from the games of self-play 1 too", "network": true, "elo": 454, "low": 433, "high": 472, "gain": 44, "gain_low": 36, "gain_high": 52, "score": 56.6, "depth": 3.8, "positions": 31478},
+    {"name": "Self-play 3", "note": "One more round", "network": true, "elo": 462, "low": 439, "high": 483, "gain": 8, "gain_low": 0, "gain_high": 16, "score": 51.2, "depth": 3.8, "positions": 31467}
+  ]
+}

@@ -23,7 +23,7 @@
 <h1>Hnefatafl (Viking Chess) engine</h1>
 <p class="lead">A viking board game you can play here, and the Stockfish-style engine I&#x27;m building for it</p>
 <article class="project">
-<p><link rel="stylesheet" href="/assets/css/hnefatafl.css?v=2cc19681"></p>
+<p><link rel="stylesheet" href="/assets/css/hnefatafl.css?v=22b86f17"></p>
 <section id="tafl" data-mode="play" data-engine="/assets/js/hnefatafl-engine.js?v=afdbf475" data-network="/assets/data/hnefatafl-network.txt?v=d2dc59db" aria-label="Play Brandubh">
 <div class="tafl-main">
 <div class="tafl-strip" id="tafl-top"><i class="disc def"></i><span>Engine</span><span class="busy" hidden><i></i><span></span></span><span class="took" role="img" aria-label="0 captured"></span></div>
@@ -75,44 +75,55 @@
 <li><strong>Stack:</strong> C++20 for the rules and search, PyTorch for training</li>
 <li><strong>Goal:</strong> an engine built like Stockfish: a fast search, with a small neural network to judge positions</li>
 <li><strong>Code:</strong> <a href="https://github.com/mateo-496/hnefatafl">github.com/mateo-496/hnefatafl</a></li>
-<li><strong>Status:</strong> the search works, and the first network beats my handwritten evaluation</li>
+<li><strong>Status:</strong> the engine has improved through three rounds of playing against itself. Next is the full 11×11 game</li>
 </ul>
-<p>The game above is the real engine: my C++ code, compiled to WebAssembly, with the network I trained. It runs entirely in your browser. Turn on the switch above the moves to see its best lines, and tap one to play it out on the board. The settings next to it change how far the engine looks, for how long, and how many lines it shows.</p>
-<p>Before the network, the engine used a formula I wrote by hand. It counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are next to him.</p>
+<p>The game above is the real engine: my C++ code, compiled to WebAssembly, with the strongest network so far. It runs entirely in your browser. Turn on the switch above the moves to see its best lines, and tap one to play it out on the board. The settings next to it change how far the engine looks, for how long, and how many lines it shows.</p>
+<p>Before the networks, the engine judged positions with a formula I wrote by hand. It counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are around him.</p>
 <h2>How it searches</h2>
-<p>The engine looks several moves ahead, assuming both sides play their best, and skips moves that can't change the answer (alpha-beta pruning). It also remembers positions it has already searched. Five moves ahead from the start, it judges about 138,000 positions instead of 41.8 million.</p>
+<p>The engine looks several moves ahead, assuming both sides play their best, and skips moves that can't change the answer (alpha-beta pruning). It searches one move ahead, then two, then three, and each search tells the next one which moves to try first. It also remembers positions it has already searched.</p>
+<p>Five moves ahead from the start, there are 41.8 million positions to judge. The engine needs about 185,000 to find the same answer.</p>
 <h2>How the network sees the board</h2>
-<p>The network reads 148 zeros and ones: one per square for the attackers, the defenders and the king, plus one for the side to move. Two small hidden layers (64 and 32 units) turn them into a single number, the attackers' chance of winning.</p>
+<p>The network reads 148 zeros and ones: one per square for the attackers, the defenders and the king, plus one for the side to move. Two small hidden layers (64 and 32 units) turn them into a single number, the attackers' chance of winning. That makes 11,649 weights in all.</p>
 <figure class="tafl-fig">
 <div class="planes"><div><b>Attackers</b><div class="plane" id="tafl-plane-att"></div></div><div><b>Defenders</b><div class="plane" id="tafl-plane-def"></div></div><div><b>King</b><div class="plane" id="tafl-plane-king"></div></div><div><b>Turn</b><div class="plane" id="tafl-plane-turn"></div></div></div>
 <p id="tafl-changes"></p>
 <figcaption>The inputs for the game on the board above. Blue is 1, and a thick outline marks what the last move changed.</figcaption>
 </figure>
 
-<p>A move changes only a few inputs, so the first and largest layer can be updated instead of recomputed. Stockfish uses the same idea, called NNUE (efficiently updatable neural network), to judge positions fast enough for a deep search.</p>
+<p>At most 14 of the 148 inputs are 1: thirteen pieces and the turn. So the engine skips the zeros and only adds up the weights of the pieces on the board, which made it about 20 times faster than the plain calculation. Stockfish goes one step further: it keeps that sum and updates it after each move, an idea called NNUE (efficiently updatable neural network). My network is small enough to do without.</p>
+<h2>How it learns</h2>
+<p>No human games are involved. The first network learned from about 5,000 games that the engine played against itself with the handwritten formula. Then the loop starts:</p>
+<ol>
+<li><strong>Play.</strong> The best network plays 10,000 games against itself, looking 4 moves ahead. Each game starts with a few random moves, so they are all different.</li>
+<li><strong>Learn.</strong> A new network learns to predict, from the board alone, what the search found 4 moves later and who won in the end.</li>
+<li><strong>Compete.</strong> The new network plays 2,000 games against the best one, and takes its place if it's stronger.</li>
+</ol>
+<p>Each network starts from what the previous one could only see by searching. That is how it can become better than the formula it first learned from.</p>
 <h2>How it got stronger</h2>
-<p>Each version adds one thing to the one before. I let them play each other with the same thinking time for every move, so a better idea only counts if it's also fast enough. A version that is 100 Elo stronger scores about 64%, and 200 Elo about 76%.</p>
+<p>Each version adds one thing to the one before. They play each other with the same thinking time for every move, so a better idea only counts if it's also fast enough.</p>
 <figure class="tafl-fig">
+<ul class="elo-legend">
+<li><i class="key dot"></i>Handwritten formula</li>
+<li><i class="key dot net"></i>Neural network</li>
+<li><i class="key gain"></i>Gained since the version before</li>
+<li><i class="key error"></i>Margin of error</li>
+</ul>
 <div id="elo">This chart needs JavaScript.</div>
-<figcaption>Black: search and handwritten formula. Blue: neural networks. The thin line is the 95% error bar, and the pale band is the step from the version before. <span id="elo-conditions"></span></figcaption>
+<figcaption><b>Strength of each version, in Elo.</b> Further right is stronger, and the first version counts as 0. Choose a row for its details. A lead of 100 Elo means scoring about 64% of the points, and 200 Elo about 76%. The real strength is 95% likely to be within the margin of error. <span id="elo-conditions"></span></figcaption>
 </figure>
 
-<h2>First result</h2>
-<p>I trained the network on the engine's own games, using the scores its search found. Then it replaced the handwritten evaluation in a 400-game match, with both sides looking 4 moves ahead.</p>
-<figure class="tafl-fig">
-<div class="tafl-score">
-<div>200 games with the network attacking<div class="row2"><span class="net" style="width:62.7%">Network 62.7%</span><span class="old">37.3%</span></div></div>
-<div>200 games with the network defending (handwritten evaluation: 0.5%)<div class="row2"><span class="net" style="width:99.5%">Network 99.5%</span><span class="old" style="padding:0"></span></div></div>
-</div>
-<figcaption>Share of points won by the network (blue) and the handwritten evaluation (grey).</figcaption>
-</figure>
-
-<p>Overall the network scored <strong>81.1%</strong> (± 3.4). The handwritten evaluation won only 0.5% when it had to attack, against 62.7% for the network in the same role.</p>
+<ul>
+<li><strong>Better search: +126.</strong> The same formula, but looking further ahead in the same time.</li>
+<li><strong>Better formula: +63.</strong> This was the last thing I taught it by hand.</li>
+<li><strong>First network: +176.</strong> The biggest step, although the network takes longer to judge a position than the formula.</li>
+<li><strong>Self-play: +97.</strong> These three networks have the same size and speed as the first one. Only the games they learned from are different.</li>
+</ul>
+<p>The last round added just 8 Elo, too little to be sure of. Part of the reason may be the game itself: the better both sides play, the more the defenders win. When the two latest networks played each other, the defenders won 93% of 2,000 games, which leaves little room to show which network is better.</p>
 <h2>Next steps</h2>
 <ul>
-<li>Repeat the loop: the stronger engine plays new games, and the next network learns from them.</li>
-<li>Train a much larger network and distil it into the small one, which is close to my <a href="/projects/multi_teacher_kd/">thesis work</a>.</li>
-<li>Move up to Copenhagen hnefatafl, on an 11×11 board.</li>
+<li><strong>Copenhagen hnefatafl, on an 11×11 board.</strong> It has more pieces and more rules, so there should be much more to learn. The board and the search already work at that size. The king's capture by four attackers, the shieldwall, the edge fort and the encirclement are still to do.</li>
+<li><strong>Learning from a larger network.</strong> I trained one with 2.4 million weights, too slow for the search but a better judge. On games neither had seen, it reached 82% against 71% for the small one, where 100% would be perfect prediction. The next step is to pass on what it knows, which is close to my <a href="/projects/multi_teacher_kd/">thesis work</a>.</li>
+<li><strong>Inputs that depend on the king.</strong> An attacker matters more or less depending on where the king is. Giving the network this directly should help it without slowing it down much.</li>
 </ul>
 <script defer src="/assets/js/hnefatafl-elo.js?v=1469860f"></script>
 <script defer src="/assets/js/hnefatafl-games.js?v=52add271"></script>
