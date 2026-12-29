@@ -233,6 +233,7 @@ def margin_icons():
     return f'''<div id="margin-icons" hidden>
 {links}
 </div>
+<link rel="stylesheet" href="/assets/css/margin-icons.css">
 <script defer src="/assets/js/margin-icons.js"></script>'''
 
 

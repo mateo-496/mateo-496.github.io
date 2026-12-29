@@ -1,1 +1,1 @@
-<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M6 21h13v-8h-3M29 13v8h13v20H6V21"/><path d="M19 13h10M21 13v13h-7v8h20v-8h-7V13"/></svg>
+<svg viewBox="0 0 48 48" aria-hidden="true"><clipPath id="fc-clip"><path d="M21 9V19H15V32H33V19H27V9Z"/></clipPath><g clip-path="url(#fc-clip)"><rect class="fc-m" x="14" y="8" width="20" height="25"/></g><path class="fc-h fc-left" d="M24 39H8V9H21V19H15V32H24"/><path class="fc-h fc-right" d="M24 39H40V9H27V19H33V32H24"/></svg>

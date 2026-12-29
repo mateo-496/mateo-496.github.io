@@ -33,6 +33,17 @@
     return queue.pop();
   }
 
+  // The animations are in margin-icons.css. One that is still running isn't restarted.
+  function play(a, delay) {
+    if (a.classList.contains("play") && a.getAnimations({ subtree: true })
+        .some(function (m) { return m.animationName && m.playState === "running"; })) return;
+    a.classList.remove("play");
+    a.getBoundingClientRect();
+    a.style.setProperty("--d", delay + "s");
+    a.classList.add("play");
+  }
+  links.forEach(function (a) { a.addEventListener("mouseenter", function () { play(a, 0); }); });
+
   function hide(a) { clearTimeout(a._t); a.classList.remove("on"); }
 
   // stays as long as the pointer is on it
@@ -56,6 +67,7 @@
     a.style.right = s ? x + "px" : "auto";
     a.style.top = 15 + Math.random() * 60 + "vh";
     a.classList.add("on");
+    play(a, 0.8);   // once it has started to fade in
     a._t = setTimeout(leave, STAY, a);
   }
 
