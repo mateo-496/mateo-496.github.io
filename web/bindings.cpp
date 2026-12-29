@@ -21,8 +21,15 @@ EMSCRIPTEN_BINDINGS(hnefatafl) {
         .field("win", &Reply::win)
         .field("chance", &Reply::chance)
         .field("lead", &Reply::lead);
+    value_object<Line>("Line")
+        .field("win", &Line::win)
+        .field("chance", &Line::chance)
+        .field("moves", &Line::moves);
+    register_vector<int>("Moves");
+    register_vector<Line>("Lines");
     class_<Player>("Player")
         .constructor<>()
         .function("load", &Player::load)
+        .function("analyse", &Player::analyse)
         .function("think", &Player::think);
 }

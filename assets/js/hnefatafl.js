@@ -84,11 +84,14 @@ if (typeof document !== "undefined") (function () {
   if (!root) return;
   const T = taflRules(), $ = s => document.querySelector(s), radio = n => $(`input[name="${n}"]:checked`).value;
   const boardEl = $("#tafl-board"), piecesEl = $("#tafl-pieces"), arrowEl = $("#tafl-arrow"), statusEl = $("#tafl-status");
-  const evalEl = $("#tafl-eval"), evalText = $("#tafl-eval-text"), infoEl = $("#tafl-info"), movesEl = $("#tafl-moves");
+  const evalEl = $("#tafl-eval"), evalText = $("#tafl-eval-text"), chanceEl = $("#tafl-chance"), infoEl = $("#tafl-info"), movesEl = $("#tafl-moves");
   const undoBtn = $("#tafl-undo"), hintBtn = $("#tafl-hint"), newBtn = $("#tafl-new"), playBtn = $("#tafl-play");
   const firstBtn = $("#tafl-first"), prevBtn = $("#tafl-prev"), nextBtn = $("#tafl-next"), lastBtn = $("#tafl-last");
   const gameEl = $("#tafl-game"), noteEl = $("#tafl-note"), strips = { top: $("#tafl-top"), bottom: $("#tafl-bottom") };
   const SPREAD = .15;   // how far from the best move the engine may stray when it varies its play
+  const nowBtn = $("#tafl-now"), threatBtn = $("#tafl-threat"), hereBtn = $("#tafl-here"), backBtn = $("#tafl-back");
+  const linesEl = $("#tafl-lines"), linesOn = $("#tafl-lines-on"), countEl = $("#tafl-count"), countText = $("#tafl-count-text");
+  const actsEl = $(".tafl-acts"), menuBtn = $("#tafl-menu"), gearBtn = $("#tafl-gear");
   const LEVELS = { easy: { depth: 1, ms: 1000 }, medium: { depth: 3, ms: 1000 }, hard: { depth: 12, ms: 1000 } };
   const depthEl = $("#tafl-depth"), depthText = $("#tafl-depth-text"), timeEl = $("#tafl-time");
   const NAME = { [T.ATT]: "Attackers", [T.DEF]: "Defenders" };
@@ -111,14 +114,15 @@ if (typeof document !== "undefined") (function () {
   }
   function send() {
     // The engine can't be interrupted, so an abandoned long search is ended with its worker.
-    if (running && running.request.ms > 1000) { worker.terminate(); startWorker(); }
-    running = { id: waiting.id, request: waiting.request };
+    if (running && (running.request.ms === 0 || running.request.ms > 1000)) { worker.terminate(); startWorker(); }
+    running = { id: waiting.id, lines: waiting.lines, request: waiting.request };
     worker.postMessage(running);
   }
-  function think({ depth, ms, spread = 0 }, done) {
+  // flip: as if it were the other side's turn. lines: ask for that many lines instead of one move.
+  function think({ depth, ms, spread = 0, flip = false, lines = 0 }, done) {
     if (broken) return;
-    waiting = { id: ++ticket, done, request: {
-      position: T.key(board), earlier: Object.keys(seen).join(""), depth, ms, spread, use_network: true,
+    waiting = { id: ++ticket, done, lines, request: {
+      position: (flip ? 3 - board.turn : board.turn) + T.key(board).slice(1), earlier: Object.keys(seen).join(""), depth, ms, spread, use_network: true,
     } };
     if (network) send();   // otherwise it is sent as soon as the network has loaded
   }
@@ -126,17 +130,66 @@ if (typeof document !== "undefined") (function () {
   /* --- state ---
      line: every move of the game. log: the moves played on the board you see.
      They differ while someone looks back at an earlier position. */
-  let mode, board, seen, line = [], log = [], over = null, selected = 0, hint = 0;
+  let mode, board, seen, line = [], log = [], over = null, selected = 0;
+  // What is drawn on the board to help: {kind: "piece", "move" or "threat", m}
+  let hint = null;
   let playing = false, visible = true, timer, pieces, view = null;
   const live = () => log.length === line.length;
   const human = () => mode !== "play" ? 0 : radio("tafl-side") === "att" ? T.ATT : T.DEF;
+  const near = () => human() || T.ATT;   // the side shown below the board
   const isOwn = p => p > 0 && (human() === T.ATT ? p === T.ATT : p !== T.ATT);
-  const yourTurn = () => !over && live() && board.turn === human();
+  const yourTurn = () => !over && !peek && live() && board.turn === human();
   // The level buttons are shortcuts for a depth and a time. Any other pair has no level.
   const settings = () => ({ depth: +depthEl.value, ms: +timeEl.value });
   const level = () => Object.keys(LEVELS).find(n => LEVELS[n].depth === +depthEl.value && LEVELS[n].ms === +timeEl.value);
-  const strength = () => level() || `depth ${depthEl.value}, ${timeEl.value / 1000} s`;
-  function stop() { clearTimeout(timer); waiting = null; }
+  const strength = () => level() || `depth ${depthEl.value}, ${+timeEl.value ? timeEl.value / 1000 + " s" : "no time limit"}`;
+  // The engine's move being searched: when it began, the depth in progress and the best move so far.
+  let thinking = null;
+  function stop() { clearTimeout(timer); waiting = null; thinking = null; drawBusy(); }
+
+  /* --- engine lines ---
+     found: the lines of one position, searched deeper and deeper while it stays on the board. */
+  const MAX_DEPTH = 12, BUDGET = 8000;
+  let found = { key: "", depth: 0, list: [] }, budget;
+  function analyse() {
+    const key = T.key(board) + countEl.value;
+    if (found.key !== key) found = { key, depth: 0, list: [] };
+    clearTimeout(budget);
+    budget = setTimeout(() => {   // enough for this position: free the processor
+      if (!waiting || !waiting.lines) return;
+      waiting = null; worker.terminate(); running = null; startWorker(); drawLines();
+    }, BUDGET);
+    const deepen = d => {
+      if (d > MAX_DEPTH || (found.list[0] && found.list[0].win)) return drawLines();
+      think({ depth: d, ms: 0, lines: +countEl.value }, list => {
+        found = { key, depth: d, list }; view = list[0]; draw(); deepen(d + 1);
+      });
+      drawLines();
+    };
+    if (found.list.length) { view = found.list[0]; drawEval(); }
+    deepen(found.depth + 1);
+  }
+
+  // Showing a line on the board without touching the game.
+  let peek = null;
+  function peekTo(row, target) {
+    stop();
+    if (!peek || peek.row !== row || target <= peek.n) {
+      peek = { row, n: 0, moves: found.list[row].moves, board: { cells: board.cells.slice(), turn: board.turn } };
+      setPieces();
+    }
+    peek.target = target; selected = 0; hint = null;
+    advance();
+  }
+  function advance() {
+    const m = peek.moves[peek.n++];
+    peek.last = m;
+    slide(m, T.play(peek.board, m));
+    draw();
+    if (peek.n < peek.target) timer = setTimeout(advance, calm ? 0 : 550);
+  }
+  function leavePeek() { if (peek) { clearTimeout(timer); peek = null; setPieces(); } }
+  function endPeek() { leavePeek(); draw(); next(); }
 
   /* --- saved games: the bundled ones, and the visitor's own in this browser --- */
   const KEY = "hnefatafl-games", squareAt = n => T.SQUARES["abcdefg".indexOf(n[0]) + 7 * (7 - n[1])];
@@ -191,7 +244,7 @@ if (typeof document !== "undefined") (function () {
     b.addEventListener("pointerdown", e => startDrag(e, b, i));
     b.addEventListener("keydown", e => {
       const step = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (e.key === "Escape") { selected = 0; draw(); }
+      if (e.key === "Escape") { if (peek) endPeek(); selected = 0; draw(); }
       if (!step) return;
       e.preventDefault();
       const to = k + step;
@@ -239,7 +292,8 @@ if (typeof document !== "undefined") (function () {
   }
   function setPieces() {
     piecesEl.textContent = ""; pieces = new Map();
-    for (const i of T.SQUARES) if (board.cells[i] > 0) addPiece(i, board.cells[i]);
+    const { cells } = peek ? peek.board : board;
+    for (const i of T.SQUARES) if (cells[i] > 0) addPiece(i, cells[i]);
   }
 
   function outcome() {
@@ -256,16 +310,19 @@ if (typeof document !== "undefined") (function () {
     seen[k] = (seen[k] || 0) + 1; log.push({ m, taken, side });
     return taken;
   }
-  // Plays one move on the board. fresh: a new move, not one from the game's record.
-  function step(m, fresh) {
-    stop();
-    const taken = record(m), el = pieces.get(m >> 7), to = m & 127;
-    if (fresh) line.push(m);
+  function slide(m, taken) {
+    const el = pieces.get(m >> 7), to = m & 127;
     pieces.delete(m >> 7); pieces.set(to, el); place(el, to);
     for (let i = 0; i < taken.length; i += 2) {
       const gone = pieces.get(taken[i]);
       pieces.delete(taken[i]); gone.classList.add("gone"); setTimeout(() => gone.remove(), 400);
     }
+  }
+  // Plays one move on the board. fresh: a new move, not one from the game's record.
+  function step(m, fresh) {
+    stop(); leavePeek();
+    slide(m, record(m));
+    if (fresh) line.push(m);
     over = outcome();
     if (fresh && over && human()) saveGame();
     settle();
@@ -277,10 +334,10 @@ if (typeof document !== "undefined") (function () {
     for (let i = 0; i < taken.length; i += 2) addPiece(taken[i], taken[i + 1]);
     over = null;
   }
-  function settle() { selected = 0; hint = 0; draw(); drawInputs(log[log.length - 1] || null); next(); }
+  function settle() { selected = 0; hint = null; draw(); drawInputs(log[log.length - 1] || null); next(); }
 
   function go(n) {
-    stop();
+    stop(); leavePeek();
     if (n === log.length + 1) return step(line[log.length]);
     if (n === log.length - 1) stepBack();
     else {
@@ -299,7 +356,7 @@ if (typeof document !== "undefined") (function () {
     go(0);
   }
   function takeBack() {
-    stop();
+    stop(); leavePeek();
     do { stepBack(); line.pop(); } while (log.length && board.turn !== human());
     infoEl.textContent = ""; settle();
   }
@@ -307,7 +364,10 @@ if (typeof document !== "undefined") (function () {
   // Decides what happens after each change: replay on, let the engine move, or wait.
   function next() {
     clearTimeout(timer);
-    const rate = () => { if (!over) think({ depth: 4, ms: 1000 }, r => { view = r; drawEval(); }); };
+    const rate = () => {
+      if (over) return;
+      if (linesOn.checked) analyse(); else think({ depth: 4, ms: 1000 }, r => { view = r; drawEval(); });
+    };
     if (!live()) {
       if (playing) timer = setTimeout(() => { if (visible) step(line[log.length]); }, 1000);
       return rate();
@@ -315,21 +375,50 @@ if (typeof document !== "undefined") (function () {
     if (over && mode === "watch" && playing) { timer = setTimeout(() => { if (visible) reset(); }, 5000); return; }
     if (over || mode === "replay") { if (playing) { playing = false; draw(); } return rate(); }
     if (mode === "watch" ? !playing || !visible : board.turn === human()) return rate();
-    const began = Date.now();
     // The first moves vary, so that games differ. A depth chosen by hand is always used in full against you.
     const vary = mode === "watch" ? log.length < 6 : level() && log.length < 2;
-    const opts = vary ? { depth: 2, ms: 1000, spread: SPREAD }
-      : { ...settings(), spread: level() === "easy" ? SPREAD : 0 };
-    think(opts, r => {
-      timer = setTimeout(() => {
-        view = r;
-        infoEl.textContent = `${r.depth} move${r.depth > 1 ? "s" : ""} deep, ${r.positions.toLocaleString("en")} positions`;
-        step(r.from * 128 + r.to, true);
-      }, Math.max(0, (mode === "watch" ? 1000 : 450) - (Date.now() - began)));
-    });
+    const { depth, ms } = settings(), began = Date.now();
+    thinking = { began, depth: 0, best: null };
+    const finish = r => {
+      thinking = null; drawBusy();
+      timer = setTimeout(() => playReply(r), Math.max(0, (mode === "watch" ? 1000 : 450) - (Date.now() - began)));
+    };
+    // Without a time limit, each depth is a search of its own: the page can then show how far
+    // the engine is, and play the best move so far when asked to.
+    const deepen = d => {
+      thinking.depth = d; drawBusy();
+      think({ depth: d, ms: 0 }, r => {
+        thinking.best = r;
+        if (r.win || d >= depth) finish(r); else deepen(d + 1);
+      });
+    };
+    if (vary) think({ depth: 2, ms: 1000, spread: SPREAD }, finish);
+    else if (ms === 0) deepen(1);
+    else think({ depth, ms, spread: level() === "easy" ? SPREAD : 0 }, finish);
+    drawBusy();
+  }
+  function playReply(r) {
+    view = r;
+    infoEl.textContent = `Last move: depth ${r.depth}, ${r.positions.toLocaleString("en")} positions`;
+    step(r.from * 128 + r.to, true);
+  }
+
+  // The spinner next to the engine's name. Short searches don't show it, so it never flickers.
+  let ticking = 0;
+  function drawBusy() {
+    clearTimeout(ticking);
+    const time = thinking ? Date.now() - thinking.began : 0, show = time >= 300 && !broken;
+    for (const [side, el] of [[near(), strips.bottom], [3 - near(), strips.top]]) {
+      const busy = el.querySelector(".busy"), on = show && board.turn === side;
+      busy.hidden = !on;
+      if (on) busy.lastChild.textContent = (thinking.depth ? `depth ${thinking.depth}, ` : "") + Math.floor(time / 1000) + " s";
+    }
+    nowBtn.hidden = !(show && thinking.best);
+    if (thinking) ticking = setTimeout(drawBusy, 300);
   }
 
   function tap(i) {
+    if (peek) return endPeek();
     if (!yourTurn()) return;
     const m = selected * 128 + i;
     if (selected && T.moves(board).includes(m)) return step(m, true);
@@ -339,41 +428,49 @@ if (typeof document !== "undefined") (function () {
 
   /* --- drawing --- */
   function draw() {
-    const yours = yourTurn(), legal = selected ? T.moves(board) : [], last = log[log.length - 1];
+    const yours = yourTurn(), legal = selected ? T.moves(board) : [], last = peek ? { m: peek.last } : log[log.length - 1];
+    const { cells } = peek ? peek.board : board;
     squares.forEach((b, k) => {
-      const i = T.SQUARES[k], p = board.cells[i], target = legal.includes(selected * 128 + i);
+      const i = T.SQUARES[k], p = cells[i], target = legal.includes(selected * 128 + i);
       b.classList.toggle("sel", i === selected);
       b.classList.toggle("target", target);
+      b.classList.toggle("clue", !!hint && hint.kind === "piece" && i === hint.m >> 7);
       b.classList.toggle("last", !!last && (i === last.m >> 7 || i === (last.m & 127)));
       b.classList.toggle("own", yours && isOwn(p));
       b.setAttribute("aria-label", cellName(k) + ", " + ["empty", "attacker", "defender", "king"][p] +
         (i === selected ? ", selected" : target ? ", you can move here" : ""));
     });
-    drawArrow();
+    drawArrows();
     statusEl.setAttribute("aria-live", mode === "play" ? "polite" : "off");
     statusEl.textContent = broken && mode !== "replay" && !over ? "The engine couldn't load. Replays still work."
+      : peek ? `Line ${peek.row + 1}, move ${peek.n} of ${peek.moves.length}.`
       : over ? `${NAME[over[0]]} win: ${over[1]}.`
       : !live() ? `Move ${log.length} of ${line.length}.`
-      : hint ? `Hint: ${moveName(hint)}.`
-      : mode === "play" ? (yours ? `Your move. You play the ${NAME[human()].toLowerCase()}.` : "The engine is thinking.")
+      : hint ? { piece: `Hint: move the piece on ${moveName(hint.m).slice(0, 2)}.`, move: `Hint: ${moveName(hint.m)}.`,
+                 threat: `Threat: ${moveName(hint.m)}, if you do nothing.` }[hint.kind]
+      : mode === "play" ? (yours ? `Your move.` : "The engine is thinking.")
       : `${NAME[board.turn]} to move.`;
     root.dataset.mode = mode;
     undoBtn.disabled = !live() || !log.some(x => x.side === human());
-    hintBtn.disabled = !yours;
+    hintBtn.disabled = threatBtn.disabled = !yours;
+    hintBtn.textContent = hint && hint.kind === "piece" ? "Show move" : "Hint";
+    backBtn.hidden = !peek; actsEl.hidden = !!peek;
+    hereBtn.hidden = over || (mode === "play" && live());
+    // Before the first move, the menu takes the place of the empty move list.
+    root.classList.toggle("fresh", mode === "play" && !line.length);
     firstBtn.disabled = prevBtn.disabled = !log.length;
     nextBtn.disabled = lastBtn.disabled = live();
     playBtn.hidden = mode === "play" && live() && !over;
     playBtn.classList.toggle("on", playing);
     playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
-    drawStrips(); drawMoves(); drawEval();
+    drawStrips(); drawMoves(); drawEval(); drawLines();
   }
   function drawStrips() {
     const lost = { [T.ATT]: 0, [T.DEF]: 0 };
     log.forEach(x => { lost[3 - x.side] += x.taken.length / 2; });
     if (over && T.winner(board) === T.ATT) lost[T.DEF]--;   // the king isn't shown among the soldiers
-    const near = human() || T.ATT;
-    for (const [el, side] of [[strips.bottom, near], [strips.top, 3 - near]]) {
-      const [disc, name, took] = el.children;
+    for (const [el, side] of [[strips.bottom, near()], [strips.top, 3 - near()]]) {
+      const [disc, name, , took] = el.children;
       disc.className = "disc " + (side === T.ATT ? "att" : "def");
       name.innerHTML = mode === "replay" ? `<b>${NAME[side]}</b>`
         : `<b>${side === human() ? "You" : "Engine"}</b> ${NAME[side].toLowerCase()}${mode === "play" && side !== human() ? ", " + strength() : ""}`;
@@ -411,21 +508,59 @@ if (typeof document !== "undefined") (function () {
     if (c.top < a.top || c.bottom > a.bottom) movesEl.scrollTop += c.top - a.top - a.height / 2;
     if (c.left < a.left || c.right > a.right) movesEl.scrollLeft += c.left - a.left - a.width / 2;
   }
-  function drawArrow() {
-    if (!hint) { arrowEl.textContent = ""; return; }
+  function drawArrows() {
     const xy = i => { const k = indexOf.get(i); return [k % 7 + .5, Math.floor(k / 7) + .5]; };
-    const [x1, y1] = xy(hint >> 7), [x2, y2] = xy(hint & 127), len = Math.hypot(x2 - x1, y2 - y1);
-    const deg = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
-    arrowEl.innerHTML = `<path transform="translate(${x1} ${y1}) rotate(${deg})" d="M.3-.09H${len - .32}V-.25L${len} 0 ${len - .32} .25V.09H.3z"/>`;
+    const arrow = (m, size, cls) => {
+      const [x1, y1] = xy(m >> 7), [x2, y2] = xy(m & 127), len = Math.hypot(x2 - x1, y2 - y1);
+      const deg = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, a = .09 * size, h = .25 * size, neck = len - .32 * size;
+      return `<path class="${cls}" transform="translate(${x1} ${y1}) rotate(${deg})" d="M.3-${a}H${neck}V-${h}L${len} 0 ${neck} ${h}V${a}H.3z"/>`;
+    };
+    // one arrow per line, thinner and paler from the best to the worst
+    arrowEl.innerHTML = peek ? "" : hint ? (hint.kind === "piece" ? "" : arrow(hint.m, 1, hint.kind))
+      : linesFit() ? found.list.map((l, i) => arrow(l.moves[0], 1 - .13 * i, "l" + i)).reverse().join("") : "";
+  }
+  // Are the lines those of the position on the board?
+  const linesFit = () => linesOn.checked && !over && found.key === T.key(board) + countEl.value;
+  function drawLines() {
+    linesEl.hidden = !linesOn.checked;
+    if (!linesOn.checked) return;
+    const list = linesFit() ? found.list : [], count = +countEl.value;
+    const why = over ? "The game is over." : thinking || (mode === "play" && !yourTurn() && live() && !peek) ? "The engine is choosing its move."
+      : mode === "watch" && playing ? "Pause to see the lines." : "Searching\u2026";
+    const sign = [found.key, found.depth, list.length, count, why, peek ? peek.row + "," + peek.n : ""].join("|");
+    if (linesEl.dataset.sign === sign) return;   // unchanged: keep the focus and the scrolling
+    linesEl.dataset.sign = sign;
+    linesEl.replaceChildren(...Array.from({ length: count }, (_, row) => {
+      const li = document.createElement("li"), l = list[row];
+      if (!l) { if (!row && !list.length) li.textContent = why; return li; }
+      const all = document.createElement("button");
+      all.type = "button"; all.className = "chance";
+      all.textContent = l.win ? "Win" : (100 * l.chance).toFixed(1) + "%";
+      all.title = "Play this line on the board";
+      all.setAttribute("aria-label", `Play line ${row + 1} on the board. ${l.win ? `The ${NAME[l.win > 0 ? T.ATT : T.DEF].toLowerCase()} can force a win` : `Attackers' chance ${all.textContent}`}`);
+      all.addEventListener("click", () => peekTo(row, l.moves.length));
+      li.appendChild(all);
+      l.moves.forEach((m, n) => {
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = moveName(m);
+        const at = peek && peek.row === row && peek.n === n + 1;
+        b.classList.toggle("cur", !!at);
+        b.addEventListener("click", () => peekTo(row, n + 1));
+        li.appendChild(b);
+        if (at) setTimeout(() => { li.scrollLeft = b.offsetLeft - li.clientWidth / 2; });
+      });
+      return li;
+    }));
   }
   function drawEval() {
     const v = view, sure = v && v.win;
     const p = over ? (over[0] === T.ATT ? 1 : 0) : !v ? .5 : sure ? (v.win > 0 ? 1 : 0) : v.chance;
     evalEl.style.setProperty("--share", over ? p : Math.min(.96, Math.max(.04, p)));
     evalEl.parentElement.classList.toggle("flip", human() === T.DEF);
-    evalText.textContent = over ? "Game over" : !v ? ""
-      : sure ? `${v.win > 0 ? "Attackers" : "Defenders"} can force a win`
-      : `The network gives the attackers a ${Math.round(100 * p)}% chance`;
+    chanceEl.textContent = over || !v ? "\u2013" : Math.round(100 * p) + "%";
+    evalText.textContent = over ? "Game over" : sure ? `${v.win > 0 ? "Attackers" : "Defenders"} can force a win` : "Attackers' chance";
+    if (linesFit() && found.depth) infoEl.textContent = `Depth ${found.depth}${waiting ? "\u2026" : ""}`;
+    else if (linesOn.checked && /^Depth/.test(infoEl.textContent)) infoEl.textContent = "";
   }
 
   /* --- the network's inputs, following the game --- */
@@ -454,18 +589,34 @@ if (typeof document !== "undefined") (function () {
   root.addEventListener("change", e => {
     if (e.target.name === "tafl-mode") { mode = radio("tafl-mode"); reset(); }
     else if (e.target.name === "tafl-side" || e.target === gameEl) reset();
+    else if (e.target === linesOn || e.target === countEl) {
+      if (!thinking) { stop(); leavePeek(); }
+      infoEl.textContent = ""; draw(); if (!thinking) next();
+    }
     else if (e.target.name === "tafl-level") {
       const { depth, ms } = LEVELS[e.target.value];
       depthEl.value = depth; timeEl.value = ms; newSettings();
     } else if (e.target === depthEl || e.target === timeEl) newSettings();
   });
   depthEl.addEventListener("input", showSettings);
+  countEl.addEventListener("input", showSettings);
   function showSettings() {
+    countText.textContent = countEl.value;
     depthText.textContent = depthEl.value + (depthEl.value === "1" ? " move" : " moves");
     document.querySelectorAll('input[name="tafl-level"]').forEach(b => { b.checked = b.value === level(); });
   }
   // Also restarts the engine's current search, if there is one.
-  function newSettings() { showSettings(); stop(); draw(); next(); }
+  function newSettings() { showSettings(); stop(); leavePeek(); draw(); next(); }
+  // The menu and the settings open in place of the move list.
+  function open(name) {
+    const same = root.dataset.open === name;
+    root.dataset.open = same ? "" : name;
+    menuBtn.setAttribute("aria-expanded", !same && name === "menu");
+    gearBtn.setAttribute("aria-expanded", !same && name === "gear");
+  }
+  const close = () => open(root.dataset.open || "");
+  menuBtn.addEventListener("click", () => open("menu"));
+  gearBtn.addEventListener("click", () => open("gear"));
   const browse = f => () => { playing = false; go(f()); };
   firstBtn.addEventListener("click", browse(() => 0));
   prevBtn.addEventListener("click", browse(() => log.length - 1));
@@ -478,16 +629,40 @@ if (typeof document !== "undefined") (function () {
   });
   // Left and right arrows step through the moves, except on the board and in the setup fields.
   root.addEventListener("keydown", e => {
-    if (!e.target.closest("#tafl-moves, .tafl-nav")) return;
+    if (!e.target.closest("#tafl-moves, .tafl-nav button:not(#tafl-menu)")) return;
     const n = log.length + (e.key === "ArrowLeft" ? -1 : e.key === "ArrowRight" ? 1 : 0);
     if (n === log.length || n < 0 || n > line.length) return;
     e.preventDefault(); playing = false; go(n);
   });
-  newBtn.addEventListener("click", reset);
+  newBtn.addEventListener("click", () => { close(); reset(); });
+  hereBtn.addEventListener("click", () => {
+    // the side to move is yours, and the later moves are dropped
+    const moves = line.slice(0, log.length), side = board.turn;
+    $('input[name="tafl-mode"][value="play"]').checked = true;
+    $(`input[name="tafl-side"][value="${side === T.ATT ? "att" : "def"}"]`).checked = true;
+    mode = "play"; playing = false; close(); noteEl.textContent = infoEl.textContent = "";
+    leavePeek(); line = moves; draw(); next();
+  });
+  backBtn.addEventListener("click", endPeek);
+  nowBtn.addEventListener("click", () => {
+    const r = thinking && thinking.best;
+    if (r) { stop(); playReply(r); }
+  });
   undoBtn.addEventListener("click", takeBack);
+  // The first press shows which piece to move, the second one where.
   hintBtn.addEventListener("click", () => {
+    if (hint && hint.kind === "piece") { hint.kind = "move"; selected = hint.m >> 7; return draw(); }
+    const show = m => { hint = { kind: "piece", m }; selected = 0; draw(); };
+    if (linesFit() && found.list.length) return show(found.list[0].moves[0]);
     hintBtn.disabled = true; statusEl.textContent = "Looking for a good move.";
-    think({ depth: 30, ms: 600 }, r => { hint = r.from * 128 + r.to; view = r; selected = hint >> 7; draw(); });
+    think({ depth: 30, ms: 600 }, r => { view = r; show(r.from * 128 + r.to); if (linesOn.checked) next(); });
+  });
+  threatBtn.addEventListener("click", () => {
+    if (hint && hint.kind === "threat") { hint = null; return draw(); }
+    threatBtn.disabled = true; statusEl.textContent = "Looking for a threat.";
+    think({ depth: 5, ms: 600, flip: true }, r => {
+      hint = { kind: "threat", m: r.from * 128 + r.to }; selected = 0; draw(); if (linesOn.checked) next();
+    });
   });
   if ("IntersectionObserver" in window) new IntersectionObserver(es => {
     const now = es[es.length - 1].isIntersecting; if (now === visible) return;

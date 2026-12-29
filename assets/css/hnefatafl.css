@@ -36,6 +36,9 @@
 #tafl-board .sq:focus-visible{outline:3px solid #1772d0;outline-offset:-3px;z-index:1}
 #tafl-pieces,#tafl-arrow{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #tafl-arrow path{fill:#1772d0;opacity:.85}
+#tafl-arrow :is(.l1,.l2,.l3,.l4){fill:#5c7f9e;opacity:.6}
+#tafl-arrow .threat{fill:#c0392b}
+#tafl-board .clue{box-shadow:inset 0 0 0 4px #1772d0}
 .piece{position:absolute;top:0;left:0;width:14.2857%;height:14.2857%;transition:transform .22s ease-out,opacity .3s}
 .piece.drag{transition:none;z-index:2}
 .piece.gone{opacity:0}
@@ -55,77 +58,146 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.disc.att,.tafl-bar){border-color:#8a8a8a}}
 .tafl-strip .took{display:flex;margin-left:auto}
 .tafl-strip .took .disc{width:16px;height:16px;margin-left:-5px}
+.tafl-strip .busy{display:flex;align-items:center;gap:6px;color:var(--link);white-space:nowrap;font-variant-numeric:tabular-nums}
+.busy i{flex:none;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--link);border-radius:50%;animation:tafl-turn .8s linear infinite}
+@keyframes tafl-turn{to{transform:rotate(1turn)}}
 .tafl-strip.turn>.disc{outline:2px solid var(--link);outline-offset:2px}
 .tafl-strip.won span b::after{content:" won";color:var(--link)}
 
-/* panel */
-.tafl-panel{display:flex;flex-direction:column;min-width:0;border:1px solid var(--border);border-radius:5px;background:var(--soft);overflow:hidden}
+/* panel: always as tall as the board, so everything stays in view */
+.tafl-panel{display:flex;flex-direction:column;min-width:0;height:0;min-height:100%;border:1px solid var(--border);border-radius:5px;background:var(--bg);overflow:hidden}
+.tafl-panel>*{flex:none}
 .tafl-panel p{margin:0}
 .tafl-panel fieldset{border:0;margin:0;padding:0;min-width:0}
-.tafl-panel legend{padding:0;font-size:14px;color:var(--muted);margin-bottom:4px}
+.tafl-panel legend{padding:0;font-size:14px;color:var(--muted);margin-bottom:3px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--border);border-radius:4px;overflow:hidden;background:var(--bg)}
-.seg label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 4px;font-size:15px;cursor:pointer}
+.seg label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:36px;padding:0 4px;font-size:15px;cursor:pointer}
 .seg label+label{border-left:1px solid var(--border)}
 .seg label:hover{color:var(--hover)}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg label:has(input:checked){background:var(--link);color:var(--bg);font-weight:700}
 #tafl .seg label:has(input:focus-visible){outline-offset:-4px;outline-color:var(--bg);box-shadow:inset 0 0 0 2px var(--link)}
 .tafl-tabs .seg{border-width:0 0 1px;border-radius:0}
-.tafl-tabs .seg label{min-height:42px}
-.tafl-setup{display:flex;flex-direction:column;gap:10px;padding:12px}
-.tafl-setup select{width:100%;min-height:38px;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg)}
-.tafl-setup label.field{font-size:14px;color:var(--muted)}
-.tafl-setup label.field select{margin-top:4px}
-.tafl-more{font-size:14px;color:var(--muted)}
-.tafl-more summary{cursor:pointer;padding:3px 0;color:var(--link)}
-.tafl-more summary:hover{color:var(--hover)}
-.tafl-more summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
-.tafl-more label{display:block;margin-top:8px}
-.tafl-more output{float:right;color:var(--fg);font-variant-numeric:tabular-nums}
-.tafl-more input{display:block;width:100%;height:28px;margin:2px 0 0;accent-color:var(--link)}
-.tafl-more select{margin-top:4px}
-.tafl-more p{margin-top:8px}
-#tafl-note{font-size:14px;color:var(--muted)}
+
+.tafl-head{display:flex;align-items:center;gap:10px;height:50px;padding-left:12px;background:var(--soft);border-bottom:1px solid var(--border)}
+.switch{position:relative;flex:none;cursor:pointer;border-radius:12px}
+.switch input{position:absolute;opacity:0;width:1px;height:1px}
+.switch i{display:block;width:38px;height:22px;border-radius:11px;background:var(--faint);position:relative;transition:background .15s}
+.switch i::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--bg);transition:transform .15s}
+.switch input:checked+i{background:var(--link)}
+.switch input:checked+i::after{transform:translateX(16px)}
+#tafl-chance{font-size:22px;min-width:2.1em;font-variant-numeric:tabular-nums}
+.tafl-head small{flex:1;min-width:0;font-size:12.5px;line-height:1.35;color:var(--muted)}
+.tafl-head small span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tafl-lines{margin:0;padding:0;list-style:none;background:var(--soft);border-bottom:1px solid var(--border);font-size:14px;font-variant-numeric:tabular-nums}
+#tafl-lines li{display:flex;align-items:center;height:28px;margin:0;padding-right:8px;color:var(--muted);white-space:nowrap;overflow:auto hidden;scrollbar-width:none;position:relative}
+#tafl-lines li::-webkit-scrollbar{display:none}
+#tafl-lines li:not(:has(button)){padding-left:12px}
+#tafl-lines li+li{border-top:1px solid var(--border)}
+#tafl #tafl-lines button{flex:none;border:0;background:none;padding:0 4px;height:27px;font-size:14px;cursor:pointer;border-radius:3px}
+#tafl #tafl-lines button.chance{width:52px;padding-left:12px;text-align:left;font-weight:700;position:sticky;left:0;background:var(--soft);border-radius:0}
+#tafl #tafl-lines button:hover{color:var(--hover)}
+#tafl #tafl-lines button.cur{background:color-mix(in srgb,var(--link) 18%,var(--bg));font-weight:700}
+
+.tafl-pick{padding:8px 12px;border-bottom:1px solid var(--border)}
+#tafl select{width:100%;min-height:34px;padding:3px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg)}
+#tafl-note{font-size:13px;color:var(--muted);padding-top:4px}
+#tafl .tafl-mid{flex:1 1 0;min-height:0;display:flex;flex-direction:column}
+.tafl-mid>*{flex:1 1 0;min-height:0;overflow:auto}
+.tafl-setup,.tafl-more{display:none;padding:12px}
+#tafl[data-open=menu] .tafl-setup,#tafl[data-open=gear] .tafl-more,#tafl.fresh:not([data-open=gear]) .tafl-setup{display:flex;flex-direction:column;gap:10px}
+#tafl:is([data-open=menu],[data-open=gear],.fresh) #tafl-moves{display:none}
+#tafl.fresh #tafl-new{display:none}
 #tafl:not([data-mode=play]) .for-play,#tafl:not([data-mode=replay]) .for-replay,#tafl[data-mode=replay] .not-replay{display:none}
-#tafl #tafl-new{min-height:40px;border:0;border-radius:4px;background:var(--link);color:var(--bg);font-weight:700;cursor:pointer}
-#tafl #tafl-new:hover{background:var(--hover);color:#222}
-#tafl-moves{flex:1 1 0;min-height:132px;margin:0;padding:4px 0;list-style:none;counter-reset:n;overflow:auto;
-  background:var(--bg);border-block:1px solid var(--border);font-variant-numeric:tabular-nums}
+.tafl-two{display:flex;gap:7px}
+#tafl-new,#tafl-here{flex:1;min-height:38px;border:1px solid var(--border);border-radius:4px;background:var(--soft);cursor:pointer}
+.tafl-more label{display:block;font-size:14px;color:var(--muted)}
+.tafl-more output{float:right;color:var(--fg);font-variant-numeric:tabular-nums}
+.tafl-more input{display:block;width:100%;height:24px;margin:0;accent-color:var(--link)}
+.tafl-more select{margin-top:3px}
+
+#tafl-moves{margin:0;padding:4px 0;list-style:none;counter-reset:n;font-variant-numeric:tabular-nums}
 #tafl-moves:empty::before{content:"No moves yet.";display:block;padding:8px 12px;color:var(--muted);font-size:15px}
 #tafl-moves li{counter-increment:n;display:grid;grid-template-columns:34px 1fr 1fr;margin:0}
-#tafl-moves li::before{content:counter(n);color:var(--faint);font-size:13px;text-align:right;padding:6px 8px 0 0}
-#tafl-moves button{border:0;border-radius:3px;background:none;text-align:left;padding:3px 7px;min-height:29px;cursor:pointer;white-space:nowrap}
+#tafl-moves li::before{content:counter(n);color:var(--faint);font-size:13px;text-align:right;padding:5px 8px 0 0}
+#tafl-moves button{border:0;border-radius:3px;background:none;text-align:left;padding:2px 7px;min-height:27px;cursor:pointer;white-space:nowrap}
 #tafl-moves button:hover{color:var(--hover)}
 #tafl-moves button.cur{background:color-mix(in srgb,var(--link) 18%,transparent);font-weight:700}
-.tafl-nav{display:flex;border-bottom:1px solid var(--border)}
-.tafl-nav button{flex:1;display:grid;place-items:center;min-height:42px;border:0;background:none;cursor:pointer}
-.tafl-nav svg{width:20px;height:20px;fill:currentColor}
-.tafl-nav button:hover:not(:disabled),.tafl-acts button:hover:not(:disabled){color:var(--hover)}
-.tafl-nav button:disabled{color:var(--faint);opacity:.45;cursor:default}
+
+.tafl-foot{display:flex;flex-direction:column;gap:7px;padding:8px 12px 10px;background:var(--soft);border-top:1px solid var(--border)}
+#tafl-status{font-weight:700;font-size:15px;line-height:1.35}
+.tafl-acts{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:7px}
+.tafl-acts button,#tafl #tafl-now,#tafl #tafl-back{min-height:34px;padding:2px 6px;border:1px solid var(--border);border-radius:4px;background:var(--bg);cursor:pointer}
+.tafl-acts button:disabled{color:var(--faint);opacity:.65;cursor:default}
+.tafl-nav{display:flex;border-top:1px solid var(--border);background:var(--soft)}
+.tafl-nav button,#tafl-gear{display:grid;place-items:center;min-height:40px;border:0;background:none;cursor:pointer}
+.tafl-nav button{flex:1}
+#tafl-gear{width:44px;height:100%}
+.tafl-panel svg{width:20px;height:20px;fill:currentColor}
+:is(.tafl-nav,.tafl-acts) button:hover:not(:disabled),#tafl :is(#tafl-gear,#tafl-now,#tafl-back,#tafl-new,#tafl-here):hover{color:var(--hover)}
+#tafl .tafl-nav button:disabled{color:var(--faint);opacity:.45;cursor:default}
+#tafl :is(#tafl-menu,#tafl-gear)[aria-expanded=true]{background:var(--link);color:var(--bg)}
 #tafl-play .pause,#tafl-play.on .play{display:none}
 #tafl-play.on .pause{display:block}
-.tafl-foot{display:flex;flex-direction:column;gap:8px;padding:10px 12px 12px}
-#tafl-status{font-weight:700;min-height:3.1em}
-.tafl-foot small{font-size:14px;color:var(--muted);line-height:1.4;min-height:2.8em}
-.tafl-foot small span{display:block}
-.tafl-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.tafl-acts button{min-height:38px;border:1px solid var(--border);border-radius:4px;background:var(--bg);cursor:pointer}
-.tafl-acts button:disabled{color:var(--faint);opacity:.65;cursor:default}
 
-@media (min-width:1060px){#tafl{--w:clamp(776px,100vh + 130px,980px);width:var(--w);margin-inline:calc((100% - var(--w))/2);grid-template-columns:minmax(0,1fr) 300px}}
+/* Small text throughout the panel. On a phone, the buttons stay tall enough for a finger. */
+#tafl .tafl-panel :is(button,select,label,legend,p,small,output,li){font-size:12px}
+#tafl .tafl-panel :is(#tafl-lines button,#tafl-note,.tafl-head small){font-size:11px}
+#tafl .tafl-panel #tafl-moves li::before{font-size:10.5px;padding-top:4px}
+#tafl .tafl-panel #tafl-chance{font-size:16px}
+.tafl-panel .seg label{min-height:28px;gap:5px}
+.tafl-panel .disc{width:13px;height:13px}
+.tafl-head{height:40px;gap:8px;padding-left:10px}
+.switch i{width:30px;height:18px}
+.switch i::after{width:12px;height:12px}
+.switch input:checked+i::after{transform:translateX(12px)}
+#tafl-lines li{height:22px}
+#tafl #tafl-lines button{height:21px;padding:0 3px}
+#tafl #tafl-lines button.chance{width:46px;padding-left:10px}
+#tafl .tafl-panel select{min-height:27px;padding:2px 6px}
+.tafl-setup,.tafl-more{padding:10px}
+.tafl-more input{height:20px}
+#tafl-new,#tafl-here{min-height:28px}
+#tafl-moves button{min-height:22px;padding:1px 6px}
+.tafl-foot{gap:6px;padding:7px 10px 8px}
+.tafl-acts button,#tafl #tafl-now,#tafl #tafl-back{min-height:27px}
+.tafl-nav button{min-height:32px}
+#tafl-gear{width:38px}
+.tafl-panel svg{width:16px;height:16px}
+
+/* The whole game fits in the window: the board takes the height that is left by the page's
+   header (--above) and by the names and coordinates around the board. */
+.project p:has(>link){display:none}
+@media (min-width:761px){
+  .wrap:has(#tafl){padding-top:12px}
+  .wrap:has(#tafl) header{margin-bottom:10px}
+  .wrap:has(#tafl) h1{font-size:22px;margin:0 0 2px}
+  .wrap:has(#tafl) .lead{font-size:15px;margin:0 0 10px}
+  .tafl-main{row-gap:4px}
+  .tafl-strip{min-height:24px;font-size:13px}
+  #tafl-bottom{margin-top:16px}
+  #tafl{--above:128px;--board:clamp(250px,100vh - var(--above) - 86px,700px);--w:calc(var(--board) + 336px);
+    width:var(--w);grid-template-columns:minmax(0,1fr) 280px;margin:0 calc((100% - var(--w))/2) 1.6em}
+}
+@media (min-width:761px) and (max-width:1000px){#tafl{--w:min(var(--board) + 336px,100%)}}
 @media (max-width:760px){
   #tafl{grid-template-columns:minmax(0,1fr);gap:10px}
   .tafl-main{grid-template-columns:9px minmax(0,1fr);gap:6px 19px}
   #tafl-board{border-width:2px}
   #tafl-board .sq[data-rank]::after{right:calc(100% + 7px)}
-  .tafl-tabs{order:4;border-top:1px solid var(--border)}.tafl-setup{order:5}
-  .tafl-foot{order:1}.tafl-nav{order:3;border-bottom:0}
-  #tafl-status,.tafl-foot small{min-height:0}
-  #tafl-moves{order:2;flex:none;min-height:0;height:42px;display:flex;align-items:center;gap:2px;overflow:auto hidden}
+  .tafl-panel{height:auto;min-height:0}
+  .tafl-panel .seg label,.tafl-acts button,#tafl #tafl-now,#tafl #tafl-back,#tafl-new,#tafl-here{min-height:36px}
+  .tafl-nav button{min-height:40px}
+  #tafl-lines li{height:30px}#tafl #tafl-lines button{height:29px;padding:0 5px}
+  #tafl .tafl-panel select{font-size:16px;min-height:36px}   /* below 16px, iPhones zoom in */
+  .tafl-foot,.tafl-nav{order:1}.tafl-nav{border-bottom:1px solid var(--border)}
+  .tafl-foot{border-top:0}.tafl-tabs{order:0}.tafl-head{order:2}#tafl-lines{order:3}.tafl-pick{order:4}.tafl-mid{order:5}
+  #tafl .tafl-mid{flex:none}.tafl-mid>*{flex:none}
+  #tafl-moves{height:40px;padding:0;display:flex;align-items:center;gap:2px;overflow:auto hidden}
   #tafl-moves li{display:flex;flex:none}
-  #tafl-moves li::before{padding:6px 2px 0 10px}
+  #tafl-moves li::before{padding:5px 2px 0 10px}
 }
-@media (prefers-reduced-motion:reduce){.piece,#tafl-eval{transition:none}}
+@media (prefers-reduced-motion:reduce){.busy i{animation-duration:4s}.piece,#tafl-eval,.switch i,.switch i::after{transition:none}}
 
 .project figure.tafl-fig{margin:1.4em 0}
 .project .tafl-fig figcaption{text-align:left}

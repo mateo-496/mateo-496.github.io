@@ -37,6 +37,13 @@ struct Reply {
     double lead = 0;           // the formula's score, compared with the start
 };
 
+// One of the best moves, and what the engine expects to follow.
+struct Line {
+    int win = 0;
+    double chance = 0.5;
+    std::vector<int> moves;  // each one is from * 128 + to
+};
+
 class Player {
     using V = Brandubh;
 
@@ -58,6 +65,14 @@ public:
         else if (size == 128) medium = std::make_unique<FastNetwork<V, 128>>(weights);
         else if (size == 256) large = std::make_unique<FastNetwork<V, 256>>(weights);
         else throw std::runtime_error("add this network size to Player");
+    }
+
+    // The best `lines` moves to the given depth, best first.
+    std::vector<Line> analyse(const Request& request, int lines) {
+        if (small) return best_lines(request, lines, on(*small));
+        if (medium) return best_lines(request, lines, on(*medium));
+        if (large) return best_lines(request, lines, on(*large));
+        return best_lines(request, lines, DefaultEval{});
     }
 
     Reply think(const Request& request) {
@@ -85,19 +100,60 @@ private:
         return parse<V>(rows + (text[0] == '1' ? "A\n" : "D\n"));
     }
 
-    template <class Eval>
-    Reply answer(const Request& request, Eval eval) {
+    static Game<V> read_game(const Request& request) {
         constexpr std::size_t LENGTH = 1 + V::N * V::N;
         Game<V> game;
         game.board = read(request.position);
         for (std::size_t i = 0; i + LENGTH <= request.earlier.size(); i += LENGTH)
             game.history.push_back(read(std::string_view(request.earlier).substr(i, LENGTH)));
+        return game;
+    }
 
-        // Going back to an old position risks losing by repetition.
-        std::vector<Move> moves = legal_moves(game.board);
+    // Going back to an old position risks losing by repetition.
+    static std::vector<Move> moves_to_try(const Game<V>& game) {
+        const std::vector<Move> moves = legal_moves(game.board);
         std::vector<Move> fresh = moves;
         std::erase_if(fresh, [&](Move move) { return goes_back(game, move); });
-        if (!fresh.empty()) moves = fresh;
+        return fresh.empty() ? moves : fresh;
+    }
+
+    static int winner(double score) {
+        return std::abs(score) < WIN ? 0 : score > 0 ? 1 : -1;
+    }
+
+    // Finds the best move, then the best of the others, and so on. The rest of
+    // each line comes from searching again after every move, one move less deep.
+    template <class Eval>
+    std::vector<Line> best_lines(const Request& request, int lines, Eval eval) {
+        const Game<V> game = read_game(request);
+        std::vector<Move> moves = moves_to_try(game);
+        std::vector<Line> found;
+        while (static_cast<int>(found.size()) < lines && !moves.empty()) {
+            const SearchResult best = find_best_among(game.board, moves, request.depth, eval);
+            std::erase_if(moves, [&](Move move) {
+                return move.from == best.move.from && move.to == best.move.to;
+            });
+
+            Line line{winner(best.score), 1 / (1 + std::exp(-best.score)), {}};
+            Board<V> board = game.board;
+            Move move = best.move;
+            for (int depth = request.depth - 1;; depth--) {
+                line.moves.push_back(move.from * 128 + move.to);
+                board = play(board, move);
+                if (depth <= 0 || result(board) != Result::Ongoing) break;
+                const std::vector<Move> replies = legal_moves(board);
+                if (replies.empty()) break;
+                move = find_best_among(board, replies, depth, eval).move;
+            }
+            found.push_back(std::move(line));
+        }
+        return found;
+    }
+
+    template <class Eval>
+    Reply answer(const Request& request, Eval eval) {
+        const Game<V> game = read_game(request);
+        const std::vector<Move> moves = moves_to_try(game);
 
         Reply reply;
         const auto end = Clock::now() + std::chrono::duration<double, std::milli>(request.ms);
@@ -128,7 +184,7 @@ private:
 
         reply.from = best.move.from;
         reply.to = best.move.to;
-        if (std::abs(best.score) >= WIN) reply.win = best.score > 0 ? 1 : -1;
+        reply.win = winner(best.score);
         reply.chance = 1 / (1 + std::exp(-best.score));  // for the network's output
         reply.lead = best.score - evaluate(parse<V>(V::START));
         return reply;

@@ -11,32 +11,36 @@ related_publications: false
 
 <section id="tafl" data-mode="play" aria-label="Play Brandubh">
 <div class="tafl-main">
-<div class="tafl-strip" id="tafl-top"><i class="disc def"></i><span>Engine</span><span class="took" role="img" aria-label="0 captured"></span></div>
+<div class="tafl-strip" id="tafl-top"><i class="disc def"></i><span>Engine</span><span class="busy" hidden><i></i><span></span></span><span class="took" role="img" aria-label="0 captured"></span></div>
 <div class="tafl-bar" aria-hidden="true"><div id="tafl-eval"></div></div>
 <div id="tafl-board" role="group" aria-label="Board, 7 by 7. Use the arrow keys to move between squares and Enter to choose."><div id="tafl-pieces" aria-hidden="true"></div><svg id="tafl-arrow" viewBox="0 0 7 7" aria-hidden="true"></svg></div>
-<div class="tafl-strip" id="tafl-bottom"><i class="disc att"></i><span>You</span><span class="took" role="img" aria-label="0 captured"></span></div>
+<div class="tafl-strip" id="tafl-bottom"><i class="disc att"></i><span>You</span><span class="busy" hidden><i></i><span></span></span><span class="took" role="img" aria-label="0 captured"></span></div>
 </div>
 <div class="tafl-panel">
 <div class="tafl-tabs" role="group" aria-label="What to do"><div class="seg"><label><input type="radio" name="tafl-mode" value="play" checked>Play</label><label><input type="radio" name="tafl-mode" value="watch">Watch</label><label><input type="radio" name="tafl-mode" value="replay">Replay</label></div></div>
+<div class="tafl-head"><label class="switch" title="Show the engine's best lines"><input type="checkbox" id="tafl-lines-on" autocomplete="off" aria-label="Show the engine's best lines"><i></i></label><b id="tafl-chance">–</b><small><span id="tafl-eval-text">Attackers' chance</span><span id="tafl-info"></span></small><button type="button" id="tafl-gear" aria-label="Engine settings" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 5h6v2H3zM14 5h3v2h-3zM10 3h2.5v6H10zM3 13h3v2H3zM11 13h6v2h-6zM7 11h2.5v6H7z"/></svg></button></div>
+<ol id="tafl-lines" aria-label="Best lines" hidden></ol>
+<div class="tafl-pick for-replay"><select id="tafl-game" aria-label="Past game"></select><p id="tafl-note" class="for-replay"></p></div>
+<div class="tafl-mid">
+<ol id="tafl-moves" aria-label="Moves"></ol>
 <div class="tafl-setup">
 <fieldset class="for-play"><legend>Your side</legend><div class="seg"><label><input type="radio" name="tafl-side" value="att" checked><i class="disc att"></i>Attackers</label><label><input type="radio" name="tafl-side" value="def"><i class="disc def"></i>Defenders</label></div></fieldset>
 <fieldset class="not-replay"><legend>Engine level</legend><div class="seg"><label><input type="radio" name="tafl-level" value="easy">Easy</label><label><input type="radio" name="tafl-level" value="medium" checked>Medium</label><label><input type="radio" name="tafl-level" value="hard">Hard</label></div></fieldset>
-<details class="tafl-more not-replay"><summary>More settings</summary>
-<label>Depth <output id="tafl-depth-text" for="tafl-depth">3 moves</output><input type="range" id="tafl-depth" min="1" max="12" value="3" autocomplete="off"></label>
-<label>Time limit per move <select id="tafl-time" autocomplete="off"><option value="1000" selected>1 second</option><option value="3000">3 seconds</option><option value="10000">10 seconds</option><option value="30000">30 seconds</option></select></label>
-<p>The engine stops at the depth or the time limit, whichever comes first.</p>
-</details>
-<label class="field for-replay">Past game <select id="tafl-game"></select></label>
-<p id="tafl-note" class="for-replay"></p>
-<button type="button" id="tafl-new" class="not-replay">New game</button>
+<div class="tafl-two"><button type="button" id="tafl-new" class="not-replay">New game</button><button type="button" id="tafl-here" hidden>Play from here</button></div>
 </div>
-<ol id="tafl-moves" aria-label="Moves"></ol>
-<div class="tafl-nav" role="group" aria-label="Step through the game"><button type="button" id="tafl-first" aria-label="First position"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h2v12H4zM16 4v12L7 10z"/></svg></button><button type="button" id="tafl-prev" aria-label="Previous move"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4v12L5 10z"/></svg></button><button type="button" id="tafl-play" aria-label="Play" hidden><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6.3v7.4l5.8-3.7z"/></svg><svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg></button><button type="button" id="tafl-next" aria-label="Next move"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l9-6z"/></svg></button><button type="button" id="tafl-last" aria-label="Latest position"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4h2v12h-2zM4 4v12l9-6z"/></svg></button></div>
+<div class="tafl-more">
+<label>Depth when it plays <output id="tafl-depth-text" for="tafl-depth">3 moves</output><input type="range" id="tafl-depth" min="1" max="12" value="3" autocomplete="off"></label>
+<label>Time limit per move <select id="tafl-time" autocomplete="off"><option value="1000" selected>1 second</option><option value="3000">3 seconds</option><option value="10000">10 seconds</option><option value="30000">30 seconds</option><option value="0">No limit</option></select></label>
+<label>Lines shown <output id="tafl-count-text" for="tafl-count">3</output><input type="range" id="tafl-count" min="1" max="5" value="3" autocomplete="off"></label>
+</div>
+</div>
 <div class="tafl-foot">
 <p id="tafl-status" role="status">The board needs JavaScript.</p>
-<small><span id="tafl-eval-text"></span><span id="tafl-info"></span></small>
-<div class="tafl-acts for-play"><button type="button" id="tafl-undo">Undo</button><button type="button" id="tafl-hint">Hint</button></div>
+<button type="button" id="tafl-now" hidden>Move now</button>
+<button type="button" id="tafl-back" hidden>Back to the game</button>
+<div class="tafl-acts for-play"><button type="button" id="tafl-undo">Undo</button><button type="button" id="tafl-hint">Hint</button><button type="button" id="tafl-threat">Threat</button></div>
 </div>
+<div class="tafl-nav" role="group" aria-label="Step through the game"><button type="button" id="tafl-first" aria-label="First position"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 4h2v12H4zM16 4v12L7 10z"/></svg></button><button type="button" id="tafl-prev" aria-label="Previous move"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4v12L5 10z"/></svg></button><button type="button" id="tafl-play" aria-label="Play" hidden><svg class="play" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 6.3v7.4l5.8-3.7z"/></svg><svg class="pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3.5v12H5zM11.5 4H15v12h-3.5z"/></svg></button><button type="button" id="tafl-next" aria-label="Next move"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12l9-6z"/></svg></button><button type="button" id="tafl-last" aria-label="Latest position"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M14 4h2v12h-2zM4 4v12l9-6z"/></svg></button><button type="button" id="tafl-menu" aria-label="Menu" aria-expanded="false"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 4.5h14v2H3zM3 9h14v2H3zM3 13.5h14v2H3z"/></svg></button></div>
 </div>
 </section>
 
@@ -58,7 +62,7 @@ Games you finish are saved in your browser, under Replay.
 - **Code:** [github.com/mateo-496/hnefatafl](https://github.com/mateo-496/hnefatafl)
 - **Status:** the search works, and the first network beats my handwritten evaluation
 
-The game above is the real engine: my C++ code, compiled to WebAssembly, with the network I trained. It runs entirely in your browser. Under More settings, you can choose how many moves ahead it looks and for how long.
+The game above is the real engine: my C++ code, compiled to WebAssembly, with the network I trained. It runs entirely in your browser. Turn on the switch above the moves to see its best lines, and tap one to play it out on the board. The settings next to it change how far the engine looks, for how long, and how many lines it shows.
 
 Before the network, the engine used a formula I wrote by hand. It counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are next to him.
 
