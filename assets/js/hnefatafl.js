@@ -89,7 +89,8 @@ if (typeof document !== "undefined") (function () {
   const firstBtn = $("#tafl-first"), prevBtn = $("#tafl-prev"), nextBtn = $("#tafl-next"), lastBtn = $("#tafl-last");
   const gameEl = $("#tafl-game"), noteEl = $("#tafl-note"), strips = { top: $("#tafl-top"), bottom: $("#tafl-bottom") };
   const SPREAD = .15;   // how far from the best move the engine may stray when it varies its play
-  const LEVELS = { easy: { depth: 1, spread: SPREAD }, medium: { depth: 3 }, hard: { depth: 30, ms: 900 } };
+  const LEVELS = { easy: { depth: 1, ms: 1000 }, medium: { depth: 3, ms: 1000 }, hard: { depth: 12, ms: 1000 } };
+  const depthEl = $("#tafl-depth"), depthText = $("#tafl-depth-text"), timeEl = $("#tafl-time");
   const NAME = { [T.ATT]: "Attackers", [T.DEF]: "Defenders" };
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const cellName = k => "abcdefg"[k % 7] + (7 - Math.floor(k / 7));
@@ -97,22 +98,29 @@ if (typeof document !== "undefined") (function () {
   const moveName = m => cellName(indexOf.get(m >> 7)) + "-" + cellName(indexOf.get(m & 127));
 
   /* --- the engine, in a worker so that thinking never blocks the page --- */
-  let ticket = 0, waiting = null, broken = false;
-  const worker = new Worker(window.TAFL_ENGINE || "/assets/js/hnefatafl-engine.js");
-  worker.onmessage = ({ data }) => {
-    if (!waiting || data.id !== waiting.id) return;
-    const { done } = waiting; waiting = null; done(data.reply);
-  };
-  worker.onerror = () => { broken = true; draw(); };
-  function think({ depth, ms = 0, spread = 0 }, done) {
+  let ticket = 0, waiting = null, running = null, broken = false, worker, network = null;
+  function startWorker() {
+    worker = new Worker(window.TAFL_ENGINE || "/assets/js/hnefatafl-engine.js");
+    worker.onmessage = ({ data }) => {
+      if (running && data.id === running.id) running = null;
+      if (!waiting || data.id !== waiting.id) return;
+      const { done } = waiting; waiting = null; done(data.reply);
+    };
+    worker.onerror = () => { broken = true; draw(); };
+    if (network) worker.postMessage({ network });
+  }
+  function send() {
+    // The engine can't be interrupted, so an abandoned long search is ended with its worker.
+    if (running && running.request.ms > 1000) { worker.terminate(); startWorker(); }
+    running = { id: waiting.id, request: waiting.request };
+    worker.postMessage(running);
+  }
+  function think({ depth, ms, spread = 0 }, done) {
     if (broken) return;
-    const network = useNet();
-    waiting = { id: ++ticket, done };
-    worker.postMessage({ id: ticket, request: {
-      position: T.key(board), earlier: Object.keys(seen).join(""),
-      // the formula counts in points, about 20 times larger than the network's output
-      depth, ms, spread: network ? spread : 20 * spread, use_network: network,
-    } });
+    waiting = { id: ++ticket, done, request: {
+      position: T.key(board), earlier: Object.keys(seen).join(""), depth, ms, spread, use_network: true,
+    } };
+    if (network) send();   // otherwise it is sent as soon as the network has loaded
   }
 
   /* --- state ---
@@ -124,9 +132,10 @@ if (typeof document !== "undefined") (function () {
   const human = () => mode !== "play" ? 0 : radio("tafl-side") === "att" ? T.ATT : T.DEF;
   const isOwn = p => p > 0 && (human() === T.ATT ? p === T.ATT : p !== T.ATT);
   const yourTurn = () => !over && live() && board.turn === human();
-  // The trained network judges positions once it's loaded, unless the visitor picks the handwritten formula.
-  let netReady = false;
-  const useNet = () => netReady && (mode === "replay" || radio("tafl-judge") === "net");
+  // The level buttons are shortcuts for a depth and a time. Any other pair has no level.
+  const settings = () => ({ depth: +depthEl.value, ms: +timeEl.value });
+  const level = () => Object.keys(LEVELS).find(n => LEVELS[n].depth === +depthEl.value && LEVELS[n].ms === +timeEl.value);
+  const strength = () => level() || `depth ${depthEl.value}, ${timeEl.value / 1000} s`;
   function stop() { clearTimeout(timer); waiting = null; }
 
   /* --- saved games: the bundled ones, and the visitor's own in this browser --- */
@@ -162,7 +171,7 @@ if (typeof document !== "undefined") (function () {
     const won = over[0] === human(), when = new Date().toLocaleDateString("en", { day: "numeric", month: "short" });
     own = own.filter(g => g.moves !== moves);
     own.unshift({ title: `${when}: you ${won ? "won" : "lost"} as ${NAME[human()].toLowerCase()} (${line.length} moves)`,
-                  note: `against the engine on ${radio("tafl-level")}`, moves });
+                  note: `against the engine (${strength()})`, moves });
     own = own.slice(0, 20);
     try { localStorage.setItem(KEY, JSON.stringify(own)); } catch (e) { /* kept until the page closes */ }
     listGames();
@@ -298,7 +307,7 @@ if (typeof document !== "undefined") (function () {
   // Decides what happens after each change: replay on, let the engine move, or wait.
   function next() {
     clearTimeout(timer);
-    const rate = () => { if (!over) think({ depth: 4 }, r => { view = r; drawEval(); }); };
+    const rate = () => { if (!over) think({ depth: 4, ms: 1000 }, r => { view = r; drawEval(); }); };
     if (!live()) {
       if (playing) timer = setTimeout(() => { if (visible) step(line[log.length]); }, 1000);
       return rate();
@@ -307,8 +316,10 @@ if (typeof document !== "undefined") (function () {
     if (over || mode === "replay") { if (playing) { playing = false; draw(); } return rate(); }
     if (mode === "watch" ? !playing || !visible : board.turn === human()) return rate();
     const began = Date.now();
-    const opts = mode === "watch" ? (log.length < 6 ? { depth: 2, spread: SPREAD } : { depth: 5 })
-                                  : log.length < 2 ? { depth: 2, spread: SPREAD } : LEVELS[radio("tafl-level")];
+    // The first moves vary, so that games differ. A depth chosen by hand is always used in full against you.
+    const vary = mode === "watch" ? log.length < 6 : level() && log.length < 2;
+    const opts = vary ? { depth: 2, ms: 1000, spread: SPREAD }
+      : { ...settings(), spread: level() === "easy" ? SPREAD : 0 };
     think(opts, r => {
       timer = setTimeout(() => {
         view = r;
@@ -365,7 +376,7 @@ if (typeof document !== "undefined") (function () {
       const [disc, name, took] = el.children;
       disc.className = "disc " + (side === T.ATT ? "att" : "def");
       name.innerHTML = mode === "replay" ? `<b>${NAME[side]}</b>`
-        : `<b>${side === human() ? "You" : "Engine"}</b> ${NAME[side].toLowerCase()}${mode === "play" && side !== human() ? ", " + radio("tafl-level") : ""}`;
+        : `<b>${side === human() ? "You" : "Engine"}</b> ${NAME[side].toLowerCase()}${mode === "play" && side !== human() ? ", " + strength() : ""}`;
       const n = lost[3 - side], cls = side === T.ATT ? "def" : "att";
       took.innerHTML = (`<i class="disc ${cls}"></i>`).repeat(n);
       took.setAttribute("aria-label", `${n} captured`);
@@ -408,14 +419,13 @@ if (typeof document !== "undefined") (function () {
     arrowEl.innerHTML = `<path transform="translate(${x1} ${y1}) rotate(${deg})" d="M.3-.09H${len - .32}V-.25L${len} 0 ${len - .32} .25V.09H.3z"/>`;
   }
   function drawEval() {
-    const byNet = useNet(), v = view, sure = v && v.win;
-    const p = over ? (over[0] === T.ATT ? 1 : 0) : !v ? .5 : sure ? (v.win > 0 ? 1 : 0) : byNet ? v.chance : 1 / (1 + Math.exp(-v.lead / 20));
+    const v = view, sure = v && v.win;
+    const p = over ? (over[0] === T.ATT ? 1 : 0) : !v ? .5 : sure ? (v.win > 0 ? 1 : 0) : v.chance;
     evalEl.style.setProperty("--share", over ? p : Math.min(.96, Math.max(.04, p)));
     evalEl.parentElement.classList.toggle("flip", human() === T.DEF);
-    const who = (sure ? v.win : v ? v.lead : 0) > 0 ? "Attackers" : "Defenders";
-    evalText.textContent = over ? "Game over" : !v ? "" : sure ? who + " can force a win"
-      : byNet ? `The network gives the attackers a ${Math.round(100 * p)}% chance`
-      : Math.abs(v.lead) < 5 ? "About even" : `${who} ahead by ${Math.abs(v.lead).toFixed(1)}`;
+    evalText.textContent = over ? "Game over" : !v ? ""
+      : sure ? `${v.win > 0 ? "Attackers" : "Defenders"} can force a win`
+      : `The network gives the attackers a ${Math.round(100 * p)}% chance`;
   }
 
   /* --- the network's inputs, following the game --- */
@@ -444,10 +454,18 @@ if (typeof document !== "undefined") (function () {
   root.addEventListener("change", e => {
     if (e.target.name === "tafl-mode") { mode = radio("tafl-mode"); reset(); }
     else if (e.target.name === "tafl-side" || e.target === gameEl) reset();
-    else if (e.target.name === "tafl-level") draw();
-    else if (e.target.name === "tafl-judge") rejudge();
+    else if (e.target.name === "tafl-level") {
+      const { depth, ms } = LEVELS[e.target.value];
+      depthEl.value = depth; timeEl.value = ms; newSettings();
+    } else if (e.target === depthEl || e.target === timeEl) newSettings();
   });
-  function rejudge() { stop(); view = null; draw(); next(); }
+  depthEl.addEventListener("input", showSettings);
+  function showSettings() {
+    depthText.textContent = depthEl.value + (depthEl.value === "1" ? " move" : " moves");
+    document.querySelectorAll('input[name="tafl-level"]').forEach(b => { b.checked = b.value === level(); });
+  }
+  // Also restarts the engine's current search, if there is one.
+  function newSettings() { showSettings(); stop(); draw(); next(); }
   const browse = f => () => { playing = false; go(f()); };
   firstBtn.addEventListener("click", browse(() => 0));
   prevBtn.addEventListener("click", browse(() => log.length - 1));
@@ -477,15 +495,14 @@ if (typeof document !== "undefined") (function () {
     if (mode !== "play" || playing) { if (visible) next(); else stop(); }
   }).observe(root);
   mode = radio("tafl-mode");
+  startWorker();
+  showSettings();
   listGames();
   reset();
 
-  // To use another network, replace the text file. If it can't be read, the engine uses the handwritten formula.
+  // To use another network, replace the text file. Without it, the engine can't play.
   (window.TAFL_NETWORK ? Promise.resolve(window.TAFL_NETWORK)
     : fetch("/assets/data/hnefatafl-network.txt").then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }))
-    .then(text => { worker.postMessage({ network: text }); netReady = true; rejudge(); })
-    .catch(() => {
-      $('input[name="tafl-judge"][value="hand"]').checked = true;
-      $('input[name="tafl-judge"][value="net"]').disabled = true; rejudge();
-    });
+    .then(text => { network = text; worker.postMessage({ network }); if (waiting) send(); })
+    .catch(() => { broken = true; draw(); });
 })();

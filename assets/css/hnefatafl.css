@@ -67,7 +67,6 @@
 .seg label{display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 4px;font-size:15px;cursor:pointer}
 .seg label+label{border-left:1px solid var(--border)}
 .seg label:hover{color:var(--hover)}
-.seg label:has(input:disabled){color:var(--faint);cursor:default}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
 .seg label:has(input:checked){background:var(--link);color:var(--bg);font-weight:700}
 #tafl .seg label:has(input:focus-visible){outline-offset:-4px;outline-color:var(--bg);box-shadow:inset 0 0 0 2px var(--link)}
@@ -77,6 +76,15 @@
 .tafl-setup select{width:100%;min-height:38px;padding:4px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg)}
 .tafl-setup label.field{font-size:14px;color:var(--muted)}
 .tafl-setup label.field select{margin-top:4px}
+.tafl-more{font-size:14px;color:var(--muted)}
+.tafl-more summary{cursor:pointer;padding:3px 0;color:var(--link)}
+.tafl-more summary:hover{color:var(--hover)}
+.tafl-more summary:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.tafl-more label{display:block;margin-top:8px}
+.tafl-more output{float:right;color:var(--fg);font-variant-numeric:tabular-nums}
+.tafl-more input{display:block;width:100%;height:28px;margin:2px 0 0;accent-color:var(--link)}
+.tafl-more select{margin-top:4px}
+.tafl-more p{margin-top:8px}
 #tafl-note{font-size:14px;color:var(--muted)}
 #tafl:not([data-mode=play]) .for-play,#tafl:not([data-mode=replay]) .for-replay,#tafl[data-mode=replay] .not-replay{display:none}
 #tafl #tafl-new{min-height:40px;border:0;border-radius:4px;background:var(--link);color:var(--bg);font-weight:700;cursor:pointer}

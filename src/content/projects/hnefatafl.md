@@ -20,8 +20,12 @@ related_publications: false
 <div class="tafl-tabs" role="group" aria-label="What to do"><div class="seg"><label><input type="radio" name="tafl-mode" value="play" checked>Play</label><label><input type="radio" name="tafl-mode" value="watch">Watch</label><label><input type="radio" name="tafl-mode" value="replay">Replay</label></div></div>
 <div class="tafl-setup">
 <fieldset class="for-play"><legend>Your side</legend><div class="seg"><label><input type="radio" name="tafl-side" value="att" checked><i class="disc att"></i>Attackers</label><label><input type="radio" name="tafl-side" value="def"><i class="disc def"></i>Defenders</label></div></fieldset>
-<fieldset class="for-play"><legend>Engine level</legend><div class="seg"><label><input type="radio" name="tafl-level" value="easy">Easy</label><label><input type="radio" name="tafl-level" value="medium" checked>Medium</label><label><input type="radio" name="tafl-level" value="hard">Hard</label></div></fieldset>
-<fieldset class="not-replay"><legend>Engine judges positions with</legend><div class="seg"><label><input type="radio" name="tafl-judge" value="net" checked>Network</label><label><input type="radio" name="tafl-judge" value="hand">My formula</label></div></fieldset>
+<fieldset class="not-replay"><legend>Engine level</legend><div class="seg"><label><input type="radio" name="tafl-level" value="easy">Easy</label><label><input type="radio" name="tafl-level" value="medium" checked>Medium</label><label><input type="radio" name="tafl-level" value="hard">Hard</label></div></fieldset>
+<details class="tafl-more not-replay"><summary>More settings</summary>
+<label>Depth <output id="tafl-depth-text" for="tafl-depth">3 moves</output><input type="range" id="tafl-depth" min="1" max="12" value="3" autocomplete="off"></label>
+<label>Time limit per move <select id="tafl-time" autocomplete="off"><option value="1000" selected>1 second</option><option value="3000">3 seconds</option><option value="10000">10 seconds</option><option value="30000">30 seconds</option></select></label>
+<p>The engine stops at the depth or the time limit, whichever comes first.</p>
+</details>
 <label class="field for-replay">Past game <select id="tafl-game"></select></label>
 <p id="tafl-note" class="for-replay"></p>
 <button type="button" id="tafl-new" class="not-replay">New game</button>
@@ -54,7 +58,9 @@ Games you finish are saved in your browser, under Replay.
 - **Code:** [github.com/mateo-496/hnefatafl](https://github.com/mateo-496/hnefatafl)
 - **Status:** the search works, and the first network beats my handwritten evaluation
 
-The game above is the real engine: my C++ code, compiled to WebAssembly, with the network I trained. It runs entirely in your browser. You can switch the network for my handwritten formula to compare them. The formula counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are next to him.
+The game above is the real engine: my C++ code, compiled to WebAssembly, with the network I trained. It runs entirely in your browser. Under More settings, you can choose how many moves ahead it looks and for how long.
+
+Before the network, the engine used a formula I wrote by hand. It counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are next to him.
 
 ## How it searches
 
