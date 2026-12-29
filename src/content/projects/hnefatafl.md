@@ -1,9 +1,8 @@
 ---
 layout: page
-title: Hnefatafl engine
+title: Hnefatafl (Viking Chess) engine
 description: A viking board game you can play here, and the Stockfish-style engine I'm building for it
 date: "December 2026 – present"
-importance: 5
 category: /ML&AI
 related_publications: false
 ---

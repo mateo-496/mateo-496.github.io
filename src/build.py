@@ -144,12 +144,18 @@ for f in sorted((SRC / "content/projects").glob("*.md")):
     slug = f.stem
     projects.append({
         "slug": slug, "title": meta["title"], "desc": meta["description"],
-        "importance": meta.get("importance", 99), "category": meta["category"],
+        "category": meta["category"],
         "date": str(meta.get("date", "")),
         "body": convert_liquid(body),
         "thumb": site["thumbs"].get(slug),
     })
-projects.sort(key=lambda p: (p["importance"], p["title"]))
+
+# The order comes from project_order in site.yml. Unlisted projects go last, by title.
+order = site["project_order"]
+unknown = set(order) - {p["slug"] for p in projects}
+if unknown:
+    raise SystemExit(f"site.yml: project_order has no matching .md file for: {', '.join(sorted(unknown))}")
+projects.sort(key=lambda p: (order.index(p["slug"]) if p["slug"] in order else len(order), p["title"]))
 
 
 THUMB_W, THUMB_H = 190, 130  # resting thumbnail box, keep in sync with style.css

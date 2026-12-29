@@ -3,7 +3,6 @@ layout: page
 title: Turbo-compressor prototype
 description: Centrifugal compressor for a model jet engine, from analytical design and CFD to a 3D-printed test rig
 date: "2024 – 2025"
-importance: 3
 category: /engineering
 related_publications: false
 ---
