@@ -156,6 +156,7 @@ for f in sorted((SRC / "content/projects").glob("*.md")):
     slug = f.stem
     projects.append({
         "slug": slug, "title": meta["title"], "desc": meta["description"],
+        "lead": meta.get("lead", meta["description"]),  # the text under the page's title
         "category": meta["category"],
         "date": str(meta.get("date", "")),
         "body": convert_liquid(body),
@@ -228,7 +229,7 @@ def build_projects():
 
     for p in projects:
         body = f"""<h1>{e(p['title'])}</h1>
-<p class="lead">{e(p['desc'])}</p>
+<p class="lead">{e(p['lead'])}</p>
 <article class="project">
 {md(p['body'])}
 </article>
@@ -278,10 +279,23 @@ def build_home():
 # ---------------------------------------------------------- publications ----
 def parse_bib(text):
     entries = []
-    for m in re.finditer(r"@\w+\{[^,]+,(.*?)\n\}", text, re.S):
-        fields = dict((k, v.strip()) for k, v in re.findall(r"(\w+)\s*=\s*\{(.*?)\},?\s*\n", m.group(1) + "\n", re.S))
+    for m in re.finditer(r"@\w+\{([^,]+),(.*?)\n\}", text, re.S):
+        fields = dict((k, v.strip()) for k, v in re.findall(r"(\w+)\s*=\s*\{(.*?)\},?\s*\n", m.group(2) + "\n", re.S))
+        fields["key"] = m.group(1)
         entries.append(fields)
     return entries
+
+
+def bibtex(b):
+    """A citation to copy, built from the fields of papers.bib."""
+    year = re.search(r"\d{4}", b["year"]).group(0)
+    site_url = f"https://{socials['github_username']}.github.io"
+    return (f"@misc{{{b['key']},\n"
+            f"  title  = {{{b['title']}}},\n"
+            f"  author = {{{b['author']}}},\n"
+            f"  year   = {{{year}}},\n"
+            f"  note   = {{Preprint}},\n"
+            f"  url    = {{{site_url}{b['pdf']}}}\n}}")
 
 
 def build_publications():
@@ -295,13 +309,23 @@ def build_publications():
         authors = ", ".join(names)
         title = (f'<a class="title" href="{b["url"]}">{e(b["title"])}</a>' if b.get("url")
                  else f'<span class="title">{e(b["title"])}</span>')
+        links = []
+        if b.get("pdf"):
+            links.append(f'<a href="{b["pdf"]}">PDF</a>')
+        if b.get("url"):
+            links.append(f'<a href="{b["url"]}">Project page</a>')
+        folds = f'<details><summary>Abstract</summary><p>{e(b["abstract"])}</p></details>' if b.get("abstract") else ""
+        if b.get("bibtex_show") == "true" and b.get("pdf"):
+            folds += f'<details><summary>BibTeX</summary><pre>{e(bibtex(b))}</pre></details>'
         items.append(f"""<div class="item pub">
   <div class="thumb"><span class="badge">{e(b.get('abbr', ''))}</span></div>
   <div class="info">
     {title}
     <div class="meta">{authors} &middot; {e(b.get('journal', ''))}, {e(b.get('year', ''))}</div>
-    {f'<div class="links"><a href="{b["pdf"]}">[PDF]</a></div>' if b.get("pdf") else ''}
-    <p>{e(b.get('abstract', ''))}</p>
+    <p>{e(b.get('summary', ''))}</p>
+    {f'<p class="part"><b>My part:</b> {e(b["mypart"])}</p>' if b.get("mypart") else ''}
+    <div class="links">{" &nbsp;/&nbsp; ".join(links)}</div>
+    {folds}
   </div>
 </div>""")
     body = "<h1>Publications</h1>\n" + "\n".join(items)

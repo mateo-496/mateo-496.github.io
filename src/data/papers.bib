@@ -1,6 +1,19 @@
 ---
 ---
 
+@article{mangialomini2026ptrd,
+  abbr        = {In preparation},
+  bibtex_show = {false},
+  title       = {Per-Teacher Relational Distillation for Efficient Audio Classification},
+  author      = {Mangialomini, Mateo and René, Émilien and Leclaire, Sébastien and Vidal, David and Saunier, Nicolas and Caron-Grenier, Olivier},
+  journal     = {In preparation},
+  year        = {targeting EUSIPCO 2027},
+  summary     = {A way to train small audio models from several large ones, by keeping what each large model knows about how sounds relate to each other.},
+  mypart      = {First author. I developed the method as part of my Master's thesis.},
+  url         = {/projects/multi_teacher_kd/},
+  abstract    = {Small convolutional audio taggers approach large transformers when distilled from them, but multi-teacher distillation methods either average the teachers' outputs, match their features one clip at a time, or fuse their relations into a single target computed within the mini-batch. This paper proposes Per-Teacher Relational Distillation (PTRD), which keeps one relational target per teacher, whose form follows the label structure. For multi-label data, the student is mapped into the embedding space of each teacher and matches that teacher's soft similarities to other clips, drawn from a memory bank. For single-label data, this term is replaced by a per-teacher contrastive term in a learned space. Compared with nine distillation methods under an equal tuning budget, PTRD improves over the best one by 0.48 mAP on FSD50K and 1.48 accuracy points on ESC-50. On SONYC-UST, it is on par with the best baselines, and on AudioSet-20K within 0.3 mAP of the best.}
+}
+
 @article{mangialomini2026safetygates,
   abbr        = {Preprint},
   bibtex_show = {true},
@@ -8,18 +21,9 @@
   author      = {Mangialomini, Mateo and Abdallah, Bashar and Lee, Jungyoon and Sharma, Nishant and {El Haddad Hamza}},
   journal     = {Preprint (author order drawn at random)},
   year        = {Dec 2026},
+  summary     = {Choosing the most accurate model that passes a safety check can favor models whose safety was overestimated. We measure that risk and show how to control it.},
+  mypart      = {The single-release analysis (Sections 3.1 and 3.2) and its proofs.},
   url         = {/projects/safety_gates/},
   pdf         = {/assets/pdf/safety_gates_preprint.pdf},
-  abstract    = {Safety-constrained model selection deploys the most accurate candidate whose measured safety clears a threshold, a check we call a safety gate. Because safety is measured on a finite gate set, it can be overestimated, and when accuracy and true safety are negatively correlated, picking the most accurate passing model favors exactly the overestimated candidates. We call this cross-metric selection bias, derive an exact expression for the risk of deploying an unsafe model, show it can be nearly four times that of a single candidate, and prove that it never decreases as the correlation becomes more negative under a Gaussian candidate model. We also analyze reuse of the gate set across releases and give a high-probability guarantee for a gate that reveals only PASS/FAIL and limits evaluations and passes. Against a simulated adaptive developer, uncorrected reuse lets an unsafe model pass in every run, and a correction over evaluated models fails once three or more passes are allowed.}
-}
-
-@article{mangialomini2026ptrd,
-  abbr        = {Internal review},
-  bibtex_show = {true},
-  title       = {Per-Teacher Relational Distillation for Efficient Audio Classification},
-  author      = {Mangialomini, Mateo and René, Émilien and Leclaire, Sébastien and Vidal, David and Saunier, Nicolas and Caron-Grenier, Olivier},
-  journal     = {Under internal review},
-  year        = {targeting EUSIPCO 2027},
-  url         = {/projects/multi_teacher_kd/},
-  abstract    = {Small convolutional audio taggers approach large transformers when distilled from them, but multi-teacher distillation methods either average the teachers' outputs, match their features one clip at a time, or fuse their relations into a single target computed within the mini-batch. This paper proposes Per-Teacher Relational Distillation (PTRD), which keeps one relational target per teacher, whose form follows the label structure. For multi-label data, the student is mapped into the embedding space of each teacher and matches that teacher's soft similarities to other clips, drawn from a memory bank. For single-label data, this term is replaced by a per-teacher contrastive term in a learned space. Compared with nine distillation methods under an equal tuning budget, PTRD improves over the best one by 0.48 mAP on FSD50K and 1.48 accuracy points on ESC-50. On SONYC-UST, it is on par with the best baselines, and on AudioSet-20K within 0.3 mAP of the best.}
+  abstract    = {Safety-constrained model selection typically seeks to deploy the most accurate candidate model whose measured safety satisfies a certain threshold, a check we refer to as a safety gate. However, safety is measured on a finite evaluation set (the gate set), so it can be overestimated and some unsafe candidates can still pass. When accuracy and true safety are negatively correlated, choosing the most accurate passing model can favor exactly these candidates. We call this cross-metric selection bias and show that it can increase the risk of deploying an unsafe model by nearly four times. In particular, we derive an exact expression for the risk and prove that it is non-decreasing as accuracy and safety become more negatively correlated, assuming a Gaussian candidate model. We further analyze adaptive reuse of safety evaluation data across successive model releases and establish a high-probability safety guarantee for a gate that restricts feedback to binary outcomes (i.e. PASS or FAIL) and limits the number of evaluations and passes. In simulation runs with an adaptive developer, uncorrected reuse lets an unsafe model pass in every run and a correction over the evaluated models fails once three or more passes are allowed.}
 }

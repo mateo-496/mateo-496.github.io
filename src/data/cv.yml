@@ -19,10 +19,16 @@ cv:
         start_date: 2026-01
         end_date: present
         highlights:
-          - Authored PTRD, a multi-teacher relational KD method distilling five audio teachers (up to 90M params) into students under 5M params. It beats 9 KD methods on FSD50K (+0.48 mAP) and ESC-50 (+1.48 pts accuracy), with gains up to +11.1 pts for the smallest student. First-author preprint (EUSIPCO 2027).
-          - Mapped the accuracy-compute Pareto front across pruning, INT8 quantization and combined schemes to select operating points for Raspberry Pi 4B deployment.
-          - Wrote custom C++/CUDA kernels for mel-spectrogram computation with shared-memory 2D tiling, a 2x speedup over torchaudio on an NVIDIA RTX 5090 during training.
-          - Rewrote the inherited training pipeline (PyTorch, Hydra, Ray Tune/Optuna, ONNX) for scene classification and flyover detection, speeding up training by 13% by removing unnecessary CPU-GPU synchronization calls.
+          - "Authored PTRD, a multi-teacher relational KD method distilling five audio teachers (90M params) into students under 5M params: beats 9 KD methods on FSD50K (+0.48 mAP) and ESC-50 (+1.48 pts), up to +11.1 pts for the smallest."
+          - Custom C++/CUDA mel-spectrogram kernels with shared-memory 2D tiling, 2x faster than torchaudio on an RTX 5090.
+          - Rewrote the inherited training pipeline (PyTorch, Hydra, Optuna, ONNX); removing needless CPU-GPU synchronization made training 13% faster.
+    Publications:
+      - name: Per-Teacher Relational Distillation for Efficient Audio Classification
+        summary: M. Mangialomini, É. René, S. Leclaire, D. Vidal, N. Saunier, O. Caron-Grenier. Targeting EUSIPCO 2027.
+        location: In preparation
+      - name: Cross-Metric Selection Bias and Adaptive Reuse in Safety Gates
+        summary: M. Mangialomini, B. Abdallah, J. Lee, N. Sharma, El Haddad Hamza (author order drawn at random)
+        location: Preprint, December 2026
     Education:
       - institution: Polytechnique Montréal
         area: Machine Learning and Artificial Intelligence
@@ -31,7 +37,7 @@ cv:
         start_date: 2025-09
         end_date: 2027-04
         highlights:
-          - "Thesis: Multi-teacher knowledge distillation for edge audio classification"
+          - "Thesis (defence April 2027): Multi-teacher knowledge distillation for edge audio classification"
           - "Coursework: Deep Learning (A. Courville, Mila) A*, Probabilistic ML (C. Pal) A*, Machine Learning A"
       - institution: Arts et Métiers ParisTech
         area: Mechanical, Electrical & Industrial Engineering, double degree with Polytechnique Montréal
@@ -40,20 +46,16 @@ cv:
         start_date: 2023-09
         end_date: 2027-03
         highlights:
-          - Top French engineering school. Class rank 2nd / 1149.
-          - "Coursework: Solid Mechanics, Fluid Mechanics, Vibration & Dynamics, Computational Engineering, AI; hands-on machining, casting and welding"
-      - institution: Lycée Masséna
+          - Top French engineering school. Class rank 1st / 150.
+          - "Coursework: Solid and Fluid Mechanics, Vibration & Dynamics, Computational Engineering, AI; machining, casting and welding"
+      - institution: Lycée Masséna, Nice
         area: CPGE (preparatory classes), mathematics & physics
-        location: Nice, France
+        location: France
         start_date: 2021-09
         end_date: 2023-06
         highlights:
           - Intensive mathematics and physics for Grandes Écoles entrance exams.
-      - institution: Lycée International de Valbonne (CIV)
-        area: Baccalauréat, mathematics & physics, international curriculum in Italian
-        studyType: High Honors
-        location: Valbonne, France
-        start_date: 2021
+          - Baccalauréat with High Honors, Lycée International de Valbonne (CIV), international curriculum in Italian, 2021.
     Leadership & Involvement:
       - company: PolyAI, Polytechnique Montréal AI student association
         position: Competitions Department (Gestionnaire)
@@ -61,7 +63,7 @@ cv:
         start_date: 2026-03
         end_date: present
         highlights:
-          - Coordinate ML competition training and compete in hackathons. Event staff at CodeML, Polytechnique's ML hackathon.
+          - Coordinate ML competition training and compete in hackathons; event staff at CodeML.
     Professional Experience:
       - company: Airbus Helicopters, Prototype Department
         position: Intern, Shop Floor
@@ -74,29 +76,35 @@ cv:
         start_date: 2023-07
         end_date: 2023-08
     Projects:
-      - name: ESC-50 Environmental Sound Classification
-        summary: "2026. PyTorch, librosa, FastAPI, Docker, HuggingFace Spaces."
+      - name: Hnefatafl engine
+        summary: "2026 – present. C++20, PyTorch, WebAssembly."
         highlights:
-          - Self-taught end-to-end project. Extended the Salamon & Bello (2017) CNN from 10 to 50 classes while maintaining accuracy, and deployed it as a FastAPI + Docker endpoint with a real-time web UI.
+          - "Alpha-beta search and an 11,649-weight network trained by self-play: +462 Elo over the first version, and it runs in the browser."
       - name: Kaggle Competition, 3rd / 39
         summary: "2025. XGBoost, CatBoost, LightGBM."
         highlights:
-          - Predicted E. coli antibiotic resistance from 1M-dimensional sparse genomic features under class imbalance and phylogenetic distribution shift, using an out-of-fold calibrated mixture-of-experts gradient boosting ensemble.
-      - name: Hydrogadz, Monaco Energy Boat Challenge 2025
-        summary: "2025. Student association building an electric boat."
+          - "E. coli antibiotic resistance from 1M sparse genomic features, under class imbalance and phylogenetic shift. Weighted gradient-boosting ensemble with out-of-fold weights; chose robustness over public score: 0.752 macro F1 on the private split against 0.695."
+      - name: Aluminium sand casting, foundry project
+        summary: "2024. CATIA V5, ESI QuikCAST, 3D-printed sand mould."
         highlights:
-          - Designed the helical gear transmission and fabricated a symmetric NACA-profile aluminium rudder (MAG welding).
+          - "Thin-walled (1.16 mm) AlSi13 part from CAD to poured casting: feeders and gating sized from solidification simulation, 3D-printed sand mould, measured metal-to-part ratio 2.89 against 2.93 predicted."
       - name: Turbo-Compressor Prototype, R&D project
         summary: "2025. Ansys VistaCCD, Siemens Star-CCM+, 3D printing."
         highlights:
-          - Designed a centrifugal compressor first stage analytically, validated it via symmetry-reduced CFD (3% compression error with respect to the simulation), and 3D-printed a functional prototype.
+          - Centrifugal compressor stage designed analytically, validated by symmetry-reduced CFD (within 5% of the 3.5 bar target), 3D-printed and tested.
+      - name: ESC-50 Environmental Sound Classification
+        summary: "2026. PyTorch, librosa, FastAPI, Docker, HuggingFace Spaces."
+        highlights:
+          - "Self-taught, end to end: reimplemented the Salamon & Bello (2017) CNN and extended it from 10 to 50 classes (74% over five folds), served as a FastAPI + Docker endpoint."
     Skills:
       - name: Programming
-        keywords: Python, C++/CUDA, SQL, TypeScript/Next.js, Bash/Shell
+        keywords: Python, C++, CUDA, SQL, TypeScript/Next.js, Bash/Shell
       - name: ML & Data
-        keywords: PyTorch, scikit-learn, XGBoost/LightGBM/CatBoost, NumPy, Pandas, librosa, ONNX, quantization, pruning
+        keywords: PyTorch, XGBoost/LightGBM/CatBoost, librosa, knowledge distillation, quantization, pruning, ONNX, TensorRT
       - name: MLOps & Tooling
-        keywords: Hydra, Ray Tune, Optuna, Docker, FastAPI, Git, Linux, HuggingFace, MATLAB, Ansys
+        keywords: Hydra, Ray Tune, Optuna, Docker, FastAPI, AWS (Bedrock, S3, CloudTrail), Git, Linux, HuggingFace
+      - name: CAD & CFD
+        keywords: CATIA/3DExperience, Siemens Star-CCM+, Ansys, Abaqus, MATLAB
     Languages:
       - name: French
         summary: Native

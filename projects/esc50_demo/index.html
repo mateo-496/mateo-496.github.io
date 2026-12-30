@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=0256271f">
+<link rel="stylesheet" href="/assets/css/style.css?v=4f486b5f">
 </head>
 <body>
 <div class="wrap">
@@ -24,13 +24,26 @@
 <p class="lead">A self-taught end-to-end deep learning project, deployed as a live web app</p>
 <article class="project">
 <ul>
-<li><strong>Context:</strong> Personal project, 2026</li>
-<li><strong>Stack:</strong> PyTorch, librosa, FastAPI, Docker, HuggingFace Spaces</li>
+<li><strong>Context:</strong> Personal project, early 2026, to learn the full pipeline from raw audio to a deployed model</li>
+<li><strong>Result:</strong> <strong>74%</strong> accuracy over the 50 classes of ESC-50, averaged over the dataset's five validation folds. Guessing would give 2%</li>
+<li><strong>Stack:</strong> PyTorch, librosa, FastAPI, Docker, Hugging Face Spaces</li>
+<li><strong>Links:</strong> <a href="https://mateo496-esc50-model.hf.space/">Live demo</a> · <a href="https://github.com/mateo-496/esc50-sound-classification">Code</a></li>
 </ul>
-<p>An end-to-end deep learning project I built to learn the full pipeline. I extended the CNN from Salamon &amp; Bello (2017) from 10 to 50 classes and kept its accuracy by using data augmentation techniques, which matter a lot on a small dataset like ESC-50. I then deployed the model as a FastAPI + Docker endpoint with a real-time web UI.</p>
-<p><a href="https://mateo496-esc50-model.hf.space/">Live demo</a> · <a href="https://github.com/mateo-496/esc50-sound-classification">Code</a></p>
+<p>ESC-50 is a set of 2,000 five-second recordings of everyday sounds, 40 for each of 50 classes: a dog, a chainsaw, church bells, a crying baby. The demo takes an audio file and names what it hears.</p>
 <p><img src="/assets/img/projects/esc50-demo.png" alt="The ESC-50 demo web UI"
      style="display:block; width:100%; max-width:1000px; margin:1.5rem auto; border-radius:8px;"></p>
+<h2>The model</h2>
+<p>A reimplementation of the convolutional network of <a href="https://arxiv.org/pdf/1608.04363">Salamon &amp; Bello (2017)</a>, extended from their 10 classes to all 50 of ESC-50. Their paper reports 79% on UrbanSound8K, a different dataset with 10 classes, so the two numbers are not comparable: 50 classes from 40 examples each is the harder task.</p>
+<ul>
+<li><strong>Input:</strong> log-mel spectrogram, 128 bands, computed with librosa.</li>
+<li><strong>Network:</strong> three convolutional layers, then two fully connected ones, with dropout on the classifier.</li>
+<li><strong>Augmentation:</strong> time stretching, pitch shifting and dynamic range compression, which matter a lot on a dataset this small.</li>
+<li><strong>Prediction:</strong> a clip is cut into overlapping patches, and their predictions are averaged.</li>
+</ul>
+<h2>Deployment</h2>
+<p>The model is served by a FastAPI endpoint in a Docker image on Hugging Face Spaces. The page takes a file by drag and drop, or a sample clip in one click, and shows the most likely classes with their scores.</p>
+<h2>What I would change</h2>
+<p>The patch averaging is the weakest part: a five-second clip is treated as a bag of independent windows, so nothing in the model relates the beginning of a sound to its end.</p>
 </article>
 <p class="back"><a href="/projects/">&larr; All projects</a></p>
 </main>

@@ -4,6 +4,7 @@ title: Hnefatafl (Viking Chess) engine
 description: A viking board game you can play here, and the Stockfish-style engine I'm building for it
 date: "December 2026 – present"
 category: /ML&AI
+lead: "Play against the engine I'm building, inspired by Stockfish: a C++ search with a small neural network of 11,649 weights, running entirely in your browser. It is 462 Elo stronger than its first version."
 related_publications: false
 ---
 
@@ -24,12 +25,12 @@ related_publications: false
 <div class="tafl-mid">
 <ol id="tafl-moves" aria-label="Moves"></ol>
 <div class="tafl-setup">
-<fieldset class="for-play"><legend>Your side</legend><div class="seg"><label><input type="radio" name="tafl-side" value="att" checked><i class="disc att"></i>Attackers</label><label><input type="radio" name="tafl-side" value="def"><i class="disc def"></i>Defenders</label></div></fieldset>
-<fieldset class="not-replay"><legend>Engine level</legend><div class="seg"><label><input type="radio" name="tafl-level" value="easy">Easy</label><label><input type="radio" name="tafl-level" value="medium" checked>Medium</label><label><input type="radio" name="tafl-level" value="hard">Hard</label></div></fieldset>
+<fieldset class="for-play"><legend>Your side</legend><div class="seg"><label><input type="radio" name="tafl-side" value="att"><i class="disc att"></i>Attackers</label><label><input type="radio" name="tafl-side" value="def" checked><i class="disc def"></i>Defenders</label></div></fieldset>
+<fieldset class="not-replay"><legend>Engine level</legend><div class="seg"><label><input type="radio" name="tafl-level" value="easy" checked>Easy</label><label><input type="radio" name="tafl-level" value="medium">Medium</label><label><input type="radio" name="tafl-level" value="hard">Hard</label></div></fieldset>
 <div class="tafl-two"><button type="button" id="tafl-new" class="not-replay">New game</button><button type="button" id="tafl-here" hidden>Play from here</button></div>
 </div>
 <div class="tafl-more">
-<label>Depth when it plays <output id="tafl-depth-text" for="tafl-depth">3 moves</output><input type="range" id="tafl-depth" min="1" max="12" value="3" autocomplete="off"></label>
+<label>Depth when it plays <output id="tafl-depth-text" for="tafl-depth">1 move</output><input type="range" id="tafl-depth" min="1" max="12" value="1" autocomplete="off"></label>
 <label>Time limit per move <select id="tafl-time" autocomplete="off"><option value="1000" selected>1 second</option><option value="3000">3 seconds</option><option value="10000">10 seconds</option><option value="30000">30 seconds</option><option value="0">No limit</option></select></label>
 <label>Depth of lines and hints <output id="tafl-aim-text" for="tafl-aim">6 moves</output><input type="range" id="tafl-aim" min="1" max="12" value="6" autocomplete="off"></label>
 <label>Lines shown <output id="tafl-count-text" for="tafl-count">3</output><input type="range" id="tafl-count" min="1" max="5" value="3" autocomplete="off"></label>

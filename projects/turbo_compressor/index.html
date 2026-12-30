@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=0256271f">
+<link rel="stylesheet" href="/assets/css/style.css?v=4f486b5f">
 </head>
 <body>
 <div class="wrap">
@@ -27,7 +27,7 @@
 <ul>
 <li><strong>Context:</strong> R&amp;D project (PJT), Arts et Métiers ParisTech, Aix-en-Provence, 2024–2025. Supervised by C. Faillat and P. Véron.</li>
 <li><strong>Tools:</strong> Vista CCD (PCA Engineers), 3DExperience/CATIA, Siemens Star-CCM+, Abaqus, FDM 3D printing, Arduino.</li>
-<li><strong>Results:</strong> CFD outlet pressure of <strong>3.31 bar</strong> against a <strong>3.5 bar</strong> design target; a working printed prototype that built <strong>0.15–0.18 bar</strong> at about <strong>21,600 rpm</strong> on the test bench, in line with the expected quadratic trend.</li>
+<li><strong>Results:</strong> CFD outlet pressure of <strong>3.31 bar</strong> against a <strong>3.5 bar</strong> design target; a working printed prototype that built <strong>0.15–0.18 bar</strong> at about <strong>21,600 rpm</strong> on the test bench.</li>
 </ul>
 <div class="row mt-3">
     <div class="col-sm-7 mt-3 mt-md-0">
@@ -44,7 +44,7 @@
 <h2>1. Design specification</h2>
 <p>The previous year's team had chosen an axial compressor, copied from fighter-jet engines. At RC scale, a single centrifugal stage is the standard choice, so we restarted from a benchmark of commercial micro-turbojets (JetCat P100-RX, P160 RXi-B and P300-PRO). Their pressure ratios range from 2.9 to 3.55, with peak speeds of 105,000–154,000 rpm.</p>
 <p>A dimensional analysis (Vaschy-Buckingham) reduced the six governing quantities (diameter, length, speed, mass flow, inlet and outlet pressure) to four dimensionless groups.</p>
-<p>Their values across the benchmark were consistent, so we scaled from the <strong>JetCat P300-PRO</strong>: a pressure ratio of <strong>3.5</strong>, a mass flow of <strong>0.5 kg/s</strong> and a speed of <strong>105,000 rpm</strong>.</p>
+<p>Their values across the benchmark were consistent, so we scaled from the <strong>JetCat P300-PRO</strong>: a pressure ratio of <strong>3.5</strong> (3.5 bar at the outlet from a 1 bar inlet, so a 2.5 bar rise), a mass flow of <strong>0.5 kg/s</strong> and a speed of <strong>105,000 rpm</strong>.</p>
 <h2>2. Rotor and stator design</h2>
 <p>The impeller geometry came from Vista CCD, a meanline design tool by PCA Engineers, using design rules from the IMechE literature:</p>
 <ul>
@@ -74,7 +74,7 @@
 <h2>3. CFD validation (Star-CCM+)</h2>
 <p>To keep the computation tractable, we simulated <strong>a single blade passage</strong> and used rotational symmetry for the rest. The air volume between two blades was extracted with a Boolean operation, then meshed and solved at the design point:</p>
 <ul>
-<li><strong>Boundary conditions:</strong> stagnation inlet at 1 bar (air at rest), pressure outlet.</li>
+<li><strong>Boundary conditions:</strong> stagnation inlet at 1 bar (air at rest), static pressure imposed at the outlet.</li>
 <li><strong>Physics:</strong> steady, coupled, ideal gas, <strong>k-ω SST</strong> turbulence (k-ε is unsuited to this flow).</li>
 <li><strong>Mesh:</strong> polyhedral cells with a 0.2 mm base size and prism layers in the boundary layer, keeping <strong>y+ below 5</strong> over almost all walls. Coarser 1 mm and 0.5 mm meshes diverged. 500 iterations took about 3 hours.</li>
 </ul>
@@ -93,9 +93,9 @@
     One blade passage: the boundary-layer mesh, the velocity field (rising radially to the outlet) and the total pressure field.
 </div>
 
-<p>The mean outlet pressure converged to <strong>3.31 bar</strong> for a 3.5 bar target, about 5% low. The mean outlet velocity was 581 m/s. Residuals stalled between 10⁻¹ and 10⁻², short of the usual target, but they no longer diverged. The mesh met Star-CCM+'s skewness and volume-change criteria, so we treated the result as a reasonable first validation of the design.</p>
+<p>The mean total pressure at the outlet converged to <strong>3.31 bar</strong> against the 3.5 bar target, about 5% low. The mean outlet velocity was 581 m/s. Residuals stalled between 10⁻¹ and 10⁻², short of the usual target, but they no longer diverged. The mesh met Star-CCM+'s skewness and volume-change criteria, so we treated the result as a reasonable first validation of the design.</p>
 <h2>4. Structural check (Abaqus)</h2>
-<p>We also modelled a quarter of an aluminium rotor in Abaqus, under the 3.5 bar internal pressure and centrifugal loading. We ran 11 cases from 1,000 to 100,000 rpm. The stress grew linearly with speed, but peaked at only 0.016 MPa. A hand calculation shows this cannot be right: 10 g of blade at a radius of 43 mm and 100,000 rpm gives a force of about 47 kN, which is about 470 MPa on a 10 mm² section, beyond the yield strength of most aluminium alloys. We concluded that the load or unit setup in Abaqus was wrong, and listed this as an open issue rather than a result.</p>
+<p>We also modelled a quarter of an aluminium rotor in Abaqus, under the 3.5 bar internal pressure and centrifugal loading. We ran 11 cases from 1,000 to 100,000 rpm. The stress grew linearly with speed, but peaked at only 0.016 MPa. A hand calculation shows this cannot be right: 10 g of blade at a radius of 43 mm and 100,000 rpm gives a force of about 47 kN, or roughly 4,700 MPa on a 10 mm² section, against a yield strength of about 100 MPa for the aluminium. We concluded that the load or unit setup in Abaqus was wrong, and listed this as an open issue rather than a result.</p>
 <div class="row mt-3">
     <div class="col-sm-8 mt-3 mt-md-0 mx-auto">
         <img src="/assets/img/projects/turbo-abaqus.jpg" alt="Abaqus quarter-rotor model" loading="lazy">
@@ -147,10 +147,10 @@
     </div>
 </div>
 <div class="caption">
-    Pressure rise against estimated rotor speed for the three runs, after zero-offset correction. The dashed line is a quadratic through zero and the 3.5 bar, 100,000 rpm design point.
+    Pressure rise against estimated rotor speed for the three runs, after zero-offset correction. The dashed line is a quadratic through zero and the design point.
 </div>
 
-<p>All three runs show real compression, reaching 0.15–0.18 bar at the top speed, and they follow the expected quadratic trend closely. The tested range is still only the first fifth of the design speed, so this supports the design without proving the 3.5 bar target.</p>
+<p>All three runs show real compression, reaching 0.15–0.18 bar at the top speed, and they repeat well from run to run. The tested range is only the first fifth of the design speed, so these points say little about the 3.5 bar target.</p>
 <div class="row mt-3">
     <div class="col-sm mt-3 mt-md-0">
         <img src="/assets/img/projects/turbo-test-extrapolation.png" alt="Tested range vs design point" loading="lazy">
@@ -184,7 +184,7 @@
 </tr>
 <tr>
 <td>Reference velocity</td>
-<td>21.6 m/s (Mach 0.31)</td>
+<td>21.6 m/s (Mach 0.04)</td>
 </tr>
 <tr>
 <td>Liner length</td>

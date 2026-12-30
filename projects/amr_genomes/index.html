@@ -4,14 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Predicting antibiotic resistance from genomes | Mateo Mangialomini</title>
-<meta name="description" content="3rd of 39 in the INF8245 Kaggle competition, with a calibrated gradient boosting ensemble">
+<meta name="description" content="3rd of 39 in the INF8245 Kaggle competition, with an ensemble built to hold up on unfamiliar bacteria">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=0256271f">
+<link rel="stylesheet" href="/assets/css/style.css?v=4f486b5f">
 </head>
 <body>
 <div class="wrap">
@@ -21,26 +21,65 @@
 </header>
 <main>
 <h1>Predicting antibiotic resistance from genomes</h1>
-<p class="lead">3rd of 39 in the INF8245 Kaggle competition, with a calibrated gradient boosting ensemble</p>
+<p class="lead">3rd of 39 in the INF8245 Kaggle competition, with an ensemble built to hold up on unfamiliar bacteria</p>
 <article class="project">
 <ul>
-<li><strong>Context:</strong> Kaggle competition, INF8245 (Fall 2025), team project</li>
-<li><strong>Stack:</strong> XGBoost, CatBoost, LightGBM</li>
-<li><strong>Result:</strong> 3rd of 39</li>
+<li><strong>Context:</strong> Kaggle competition of the machine learning course INF8245, Polytechnique Montréal, Fall 2025. Team of 3</li>
+<li><strong>Result:</strong> 3rd of 39, with a macro F1 of <strong>0.752</strong> on the private test set</li>
+<li><strong>My part:</strong> metadata features, data loading and exploration, and running the experiments. We chose and tuned the models together</li>
+<li><strong>Stack:</strong> scikit-learn, LightGBM, CatBoost, XGBoost, SciPy</li>
+<li><strong>Links:</strong> <a href="https://github.com/mateo-496/ecoli-amr-kaggle">Code</a> · <a href="https://github.com/mateo-496/ecoli-amr-kaggle/blob/main/report.pdf">Report (PDF)</a></li>
 </ul>
-<p>Antimicrobial resistance is a major challenge in modern medicine, and predicting it directly from a genome is a step toward faster diagnostics. The task: given one <em>E. coli</em> genome, predict whether it is resistant to the antibiotic Cefepime. The metric is macro F1.</p>
-<h2>Data</h2>
-<p>Each genome is turned into a bag of 31-mers: a window of 31 DNA bases slides along the sequence, and the 1 million most frequent 31-mers become features (raw counts). With about 3,000 genomes, this gives an extremely wide, sparse matrix.</p>
+<p>Bacteria that resist antibiotics are a major problem in medicine, and predicting resistance directly from a genome is a step toward faster diagnosis. The task: given the genome of an <em>E. coli</em> sample, predict whether it resists the antibiotic Cefepime.</p>
 <h2>What made it hard</h2>
 <ul>
-<li><strong>Dimensionality:</strong> about a million features for roughly three thousand samples.</li>
-<li><strong>Class imbalance:</strong> hence the macro F1 metric.</li>
-<li><strong>Distribution shift:</strong> the private test set includes a phylogenetic split from a different evolutionary branch, which requires real generalization.</li>
+<li><strong>Far more features than samples.</strong> Each genome is described by how often each of 1 million DNA fragments of 31 bases (31-mers) appears in it. There are only 1,939 genomes to learn from.</li>
+<li><strong>Few resistant samples.</strong> Only 273 of the 1,939 are resistant, about 1 in 7. The metric is macro F1, which gives both classes the same importance.</li>
+<li><strong>Unfamiliar bacteria in the test.</strong> Part of the private test set comes from a different evolutionary branch, so patterns that work on the training set may not carry over.</li>
 </ul>
 <h2>Approach</h2>
-<p>An out-of-fold, calibrated mixture-of-experts ensemble of gradient boosting models (XGBoost, CatBoost, LightGBM).</p>
-<p>Team: Adrien Saouma, Mateo Mangialomini, Maxime Tran.</p>
-<p><a href="https://github.com/mateo-496/ecoli-amr-kaggle">Code</a> · <a href="https://github.com/mateo-496/ecoli-amr-kaggle/blob/main/report.pdf">Report (PDF)</a></p>
+<ol>
+<li><strong>Reduce the features.</strong> Keep the 100,000 fragments that vary most between genomes, weigh them with TF-IDF, then compress them to 1,000 components with a truncated SVD.</li>
+<li><strong>Add metadata.</strong> Where the sample came from, how it was tested and when it was recorded, which gives 1,105 features in total.</li>
+<li><strong>Train five kinds of models.</strong> XGBoost, LightGBM, CatBoost, random forest and logistic regression, each tuned with a random search and weighted for the class imbalance.</li>
+<li><strong>Combine them.</strong> The final prediction is a weighted average of their probabilities. The weights are optimized on predictions for samples each model had not seen in training.</li>
+</ol>
+<p>The optimization kept three models: LightGBM (47%), CatBoost (46%) and logistic regression (7%). XGBoost and random forest got a weight of zero.</p>
+<h2>Results</h2>
+<table>
+<thead>
+<tr>
+<th>Macro F1</th>
+<th style="text-align: center;">Public test</th>
+<th style="text-align: center;">Private test</th>
+<th style="text-align: center;">Gap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>First model (XGBoost alone)</td>
+<td style="text-align: center;"><strong>0.808</strong></td>
+<td style="text-align: center;">0.695</td>
+<td style="text-align: center;">0.113</td>
+</tr>
+<tr>
+<td>Final ensemble</td>
+<td style="text-align: center;">0.776</td>
+<td style="text-align: center;"><strong>0.752</strong></td>
+<td style="text-align: center;">0.025</td>
+</tr>
+</tbody>
+</table>
+<p class="note">Only the public score was visible during the competition.</p>
+
+<p>Our first model had the better public score, but we expected it to fail on unfamiliar bacteria. We chose stronger regularization and more varied models, even when the public score went down. The private score rose by 5.7 points.</p>
+<h2>What we learned</h2>
+<ul>
+<li><strong>The public score can mislead.</strong> Adding TF-IDF raised the public score from 0.762 to 0.789, but the private score went slightly down, from 0.725 to 0.721.</li>
+<li><strong>Our favorite model wasn't the best.</strong> We first gave XGBoost the largest weight by hand, because of its public score. The optimization gave it none.</li>
+<li><strong>What we would change:</strong> try models that differ more from each other, such as SVMs or neural networks. Random forest added nothing to the boosted trees.</li>
+</ul>
+<p>Team: Adrien Saouma (feature selection), Mateo Mangialomini, Maxime Tran (ensemble).</p>
 <p class="caption">Image credit: NIAID / CDC, <a href="https://phil.cdc.gov/Details.aspx?pid=18160">CDC Public Health Image Library</a>.</p>
 </article>
 <p class="back"><a href="/projects/">&larr; All projects</a></p>

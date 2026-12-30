@@ -11,7 +11,7 @@ A two-semester team project to design, simulate, build and test the centrifugal 
 
 - **Context:** R&D project (PJT), Arts et Métiers ParisTech, Aix-en-Provence, 2024–2025. Supervised by C. Faillat and P. Véron.
 - **Tools:** Vista CCD (PCA Engineers), 3DExperience/CATIA, Siemens Star-CCM+, Abaqus, FDM 3D printing, Arduino.
-- **Results:** CFD outlet pressure of **3.31 bar** against a **3.5 bar** design target; a working printed prototype that built **0.15–0.18 bar** at about **21,600 rpm** on the test bench, in line with the expected quadratic trend.
+- **Results:** CFD outlet pressure of **3.31 bar** against a **3.5 bar** design target; a working printed prototype that built **0.15–0.18 bar** at about **21,600 rpm** on the test bench.
 
 <div class="row mt-3">
     <div class="col-sm-7 mt-3 mt-md-0">
@@ -31,7 +31,7 @@ The previous year's team had chosen an axial compressor, copied from fighter-jet
 
 A dimensional analysis (Vaschy-Buckingham) reduced the six governing quantities (diameter, length, speed, mass flow, inlet and outlet pressure) to four dimensionless groups.
 
-Their values across the benchmark were consistent, so we scaled from the **JetCat P300-PRO**: a pressure ratio of **3.5**, a mass flow of **0.5 kg/s** and a speed of **105,000 rpm**.
+Their values across the benchmark were consistent, so we scaled from the **JetCat P300-PRO**: a pressure ratio of **3.5** (3.5 bar at the outlet from a 1 bar inlet, so a 2.5 bar rise), a mass flow of **0.5 kg/s** and a speed of **105,000 rpm**.
 
 ## 2. Rotor and stator design
 
@@ -67,7 +67,7 @@ The stator's flow area was kept constant along the passage as the radius changes
 
 To keep the computation tractable, we simulated **a single blade passage** and used rotational symmetry for the rest. The air volume between two blades was extracted with a Boolean operation, then meshed and solved at the design point:
 
-- **Boundary conditions:** stagnation inlet at 1 bar (air at rest), pressure outlet.
+- **Boundary conditions:** stagnation inlet at 1 bar (air at rest), static pressure imposed at the outlet.
 - **Physics:** steady, coupled, ideal gas, **k-ω SST** turbulence (k-ε is unsuited to this flow).
 - **Mesh:** polyhedral cells with a 0.2 mm base size and prism layers in the boundary layer, keeping **y+ below 5** over almost all walls. Coarser 1 mm and 0.5 mm meshes diverged. 500 iterations took about 3 hours.
 
@@ -86,11 +86,11 @@ To keep the computation tractable, we simulated **a single blade passage** and u
     One blade passage: the boundary-layer mesh, the velocity field (rising radially to the outlet) and the total pressure field.
 </div>
 
-The mean outlet pressure converged to **3.31 bar** for a 3.5 bar target, about 5% low. The mean outlet velocity was 581 m/s. Residuals stalled between 10⁻¹ and 10⁻², short of the usual target, but they no longer diverged. The mesh met Star-CCM+'s skewness and volume-change criteria, so we treated the result as a reasonable first validation of the design.
+The mean total pressure at the outlet converged to **3.31 bar** against the 3.5 bar target, about 5% low. The mean outlet velocity was 581 m/s. Residuals stalled between 10⁻¹ and 10⁻², short of the usual target, but they no longer diverged. The mesh met Star-CCM+'s skewness and volume-change criteria, so we treated the result as a reasonable first validation of the design.
 
 ## 4. Structural check (Abaqus)
 
-We also modelled a quarter of an aluminium rotor in Abaqus, under the 3.5 bar internal pressure and centrifugal loading. We ran 11 cases from 1,000 to 100,000 rpm. The stress grew linearly with speed, but peaked at only 0.016 MPa. A hand calculation shows this cannot be right: 10 g of blade at a radius of 43 mm and 100,000 rpm gives a force of about 47 kN, which is about 470 MPa on a 10 mm² section, beyond the yield strength of most aluminium alloys. We concluded that the load or unit setup in Abaqus was wrong, and listed this as an open issue rather than a result.
+We also modelled a quarter of an aluminium rotor in Abaqus, under the 3.5 bar internal pressure and centrifugal loading. We ran 11 cases from 1,000 to 100,000 rpm. The stress grew linearly with speed, but peaked at only 0.016 MPa. A hand calculation shows this cannot be right: 10 g of blade at a radius of 43 mm and 100,000 rpm gives a force of about 47 kN, or roughly 4,700 MPa on a 10 mm² section, against a yield strength of about 100 MPa for the aluminium. We concluded that the load or unit setup in Abaqus was wrong, and listed this as an open issue rather than a result.
 
 <div class="row mt-3">
     <div class="col-sm-8 mt-3 mt-md-0 mx-auto">
@@ -148,10 +148,10 @@ Each test point holds a fixed speed command and records the pressure rise. We ra
     </div>
 </div>
 <div class="caption">
-    Pressure rise against estimated rotor speed for the three runs, after zero-offset correction. The dashed line is a quadratic through zero and the 3.5 bar, 100,000 rpm design point.
+    Pressure rise against estimated rotor speed for the three runs, after zero-offset correction. The dashed line is a quadratic through zero and the design point.
 </div>
 
-All three runs show real compression, reaching 0.15–0.18 bar at the top speed, and they follow the expected quadratic trend closely. The tested range is still only the first fifth of the design speed, so this supports the design without proving the 3.5 bar target.
+All three runs show real compression, reaching 0.15–0.18 bar at the top speed, and they repeat well from run to run. The tested range is only the first fifth of the design speed, so these points say little about the 3.5 bar target.
 
 <div class="row mt-3">
     <div class="col-sm mt-3 mt-md-0">
@@ -171,7 +171,7 @@ With the compressor sized, we started the combustion chamber using the **Melconi
 | Reference area | 0.0128 m² |
 | Casing diameters (outer / inner) | 130 mm / 24 mm |
 | Liner diameters (outer / inner) | 112 mm / 42 mm |
-| Reference velocity | 21.6 m/s (Mach 0.31) |
+| Reference velocity | 21.6 m/s (Mach 0.04) |
 | Liner length | 117 mm |
 | Primary / secondary / dilution zones | 26 / 17.5 / 60 mm |
 

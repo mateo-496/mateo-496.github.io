@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=0256271f">
+<link rel="stylesheet" href="/assets/css/style.css?v=4f486b5f">
 </head>
 <body>
 <div class="wrap">
@@ -28,39 +28,46 @@
   <div class="cv-head"><b>Polytechnique Montréal × Atelier7Hz</b><span class="cv-date">Montréal, Canada · Jan 2026 – present</span></div>
   <div class="cv-sub">Graduate Researcher, multi-teacher knowledge distillation for edge sound event detection</div>
   
-  <ul><li>Authored PTRD, a multi-teacher relational KD method distilling five audio teachers (up to 90M params) into students under 5M params. It beats 9 KD methods on FSD50K (+0.48 mAP) and ESC-50 (+1.48 pts accuracy), with gains up to +11.1 pts for the smallest student. First-author preprint (EUSIPCO 2027).</li><li>Mapped the accuracy-compute Pareto front across pruning, INT8 quantization and combined schemes to select operating points for Raspberry Pi 4B deployment.</li><li>Wrote custom C++/CUDA kernels for mel-spectrogram computation with shared-memory 2D tiling, a 2x speedup over torchaudio on an NVIDIA RTX 5090 during training.</li><li>Rewrote the inherited training pipeline (PyTorch, Hydra, Ray Tune/Optuna, ONNX) for scene classification and flyover detection, speeding up training by 13% by removing unnecessary CPU-GPU synchronization calls.</li></ul>
+  <ul><li>Authored PTRD, a multi-teacher relational KD method distilling five audio teachers (90M params) into students under 5M params: beats 9 KD methods on FSD50K (+0.48 mAP) and ESC-50 (+1.48 pts), up to +11.1 pts for the smallest.</li><li>Custom C++/CUDA mel-spectrogram kernels with shared-memory 2D tiling, 2x faster than torchaudio on an RTX 5090.</li><li>Rewrote the inherited training pipeline (PyTorch, Hydra, Optuna, ONNX); removing needless CPU-GPU synchronization made training 13% faster.</li></ul>
+</div>
+<h2>Publications</h2>
+<div class="cv-item">
+  <div class="cv-head"><b>Per-Teacher Relational Distillation for Efficient Audio Classification</b><span class="cv-date">In preparation</span></div>
+  <div class="cv-sub">M. Mangialomini, É. René, S. Leclaire, D. Vidal, N. Saunier, O. Caron-Grenier. Targeting EUSIPCO 2027.</div>
+  
+  
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>Cross-Metric Selection Bias and Adaptive Reuse in Safety Gates</b><span class="cv-date">Preprint, December 2026</span></div>
+  <div class="cv-sub">M. Mangialomini, B. Abdallah, J. Lee, N. Sharma, El Haddad Hamza (author order drawn at random)</div>
+  
+  
 </div>
 <h2>Education</h2>
 <div class="cv-item">
   <div class="cv-head"><b>Polytechnique Montréal</b><span class="cv-date">Montréal, Canada · Sep 2025 – Apr 2027</span></div>
   <div class="cv-sub">M.Sc.A., Machine Learning and Artificial Intelligence</div>
   
-  <ul><li>Thesis: Multi-teacher knowledge distillation for edge audio classification</li><li>Coursework: Deep Learning (A. Courville, Mila) A*, Probabilistic ML (C. Pal) A*, Machine Learning A</li></ul>
+  <ul><li>Thesis (defence April 2027): Multi-teacher knowledge distillation for edge audio classification</li><li>Coursework: Deep Learning (A. Courville, Mila) A*, Probabilistic ML (C. Pal) A*, Machine Learning A</li></ul>
 </div>
 <div class="cv-item">
   <div class="cv-head"><b>Arts et Métiers ParisTech</b><span class="cv-date">France · Sep 2023 – Mar 2027</span></div>
   <div class="cv-sub">Engineering degree, Mechanical, Electrical &amp; Industrial Engineering, double degree with Polytechnique Montréal</div>
   
-  <ul><li>Top French engineering school. Class rank 2nd / 1149.</li><li>Coursework: Solid Mechanics, Fluid Mechanics, Vibration &amp; Dynamics, Computational Engineering, AI; hands-on machining, casting and welding</li></ul>
+  <ul><li>Top French engineering school. Class rank 1st / 150.</li><li>Coursework: Solid and Fluid Mechanics, Vibration &amp; Dynamics, Computational Engineering, AI; machining, casting and welding</li></ul>
 </div>
 <div class="cv-item">
-  <div class="cv-head"><b>Lycée Masséna</b><span class="cv-date">Nice, France · Sep 2021 – Jun 2023</span></div>
+  <div class="cv-head"><b>Lycée Masséna, Nice</b><span class="cv-date">France · Sep 2021 – Jun 2023</span></div>
   <div class="cv-sub">CPGE (preparatory classes), mathematics &amp; physics</div>
   
-  <ul><li>Intensive mathematics and physics for Grandes Écoles entrance exams.</li></ul>
-</div>
-<div class="cv-item">
-  <div class="cv-head"><b>Lycée International de Valbonne (CIV)</b><span class="cv-date">Valbonne, France · 2021</span></div>
-  <div class="cv-sub">High Honors, Baccalauréat, mathematics &amp; physics, international curriculum in Italian</div>
-  
-  
+  <ul><li>Intensive mathematics and physics for Grandes Écoles entrance exams.</li><li>Baccalauréat with High Honors, Lycée International de Valbonne (CIV), international curriculum in Italian, 2021.</li></ul>
 </div>
 <h2>Leadership &amp; Involvement</h2>
 <div class="cv-item">
   <div class="cv-head"><b>PolyAI, Polytechnique Montréal AI student association</b><span class="cv-date">Montréal, Canada · Mar 2026 – present</span></div>
   <div class="cv-sub">Competitions Department (Gestionnaire)</div>
   
-  <ul><li>Coordinate ML competition training and compete in hackathons. Event staff at CodeML, Polytechnique&#x27;s ML hackathon.</li></ul>
+  <ul><li>Coordinate ML competition training and compete in hackathons; event staff at CodeML.</li></ul>
 </div>
 <h2>Professional Experience</h2>
 <div class="cv-item">
@@ -77,31 +84,37 @@
 </div>
 <h2>Projects</h2>
 <div class="cv-item">
-  <div class="cv-head"><b>ESC-50 Environmental Sound Classification</b><span class="cv-date"></span></div>
-  <div class="cv-sub">2026. PyTorch, librosa, FastAPI, Docker, HuggingFace Spaces.</div>
+  <div class="cv-head"><b>Hnefatafl engine</b><span class="cv-date"></span></div>
+  <div class="cv-sub">2026 – present. C++20, PyTorch, WebAssembly.</div>
   
-  <ul><li>Self-taught end-to-end project. Extended the Salamon &amp; Bello (2017) CNN from 10 to 50 classes while maintaining accuracy, and deployed it as a FastAPI + Docker endpoint with a real-time web UI.</li></ul>
+  <ul><li>Alpha-beta search and an 11,649-weight network trained by self-play: +462 Elo over the first version, and it runs in the browser.</li></ul>
 </div>
 <div class="cv-item">
   <div class="cv-head"><b>Kaggle Competition, 3rd / 39</b><span class="cv-date"></span></div>
   <div class="cv-sub">2025. XGBoost, CatBoost, LightGBM.</div>
   
-  <ul><li>Predicted E. coli antibiotic resistance from 1M-dimensional sparse genomic features under class imbalance and phylogenetic distribution shift, using an out-of-fold calibrated mixture-of-experts gradient boosting ensemble.</li></ul>
+  <ul><li>E. coli antibiotic resistance from 1M sparse genomic features, under class imbalance and phylogenetic shift. Weighted gradient-boosting ensemble with out-of-fold weights; chose robustness over public score: 0.752 macro F1 on the private split against 0.695.</li></ul>
 </div>
 <div class="cv-item">
-  <div class="cv-head"><b>Hydrogadz, Monaco Energy Boat Challenge 2025</b><span class="cv-date"></span></div>
-  <div class="cv-sub">2025. Student association building an electric boat.</div>
+  <div class="cv-head"><b>Aluminium sand casting, foundry project</b><span class="cv-date"></span></div>
+  <div class="cv-sub">2024. CATIA V5, ESI QuikCAST, 3D-printed sand mould.</div>
   
-  <ul><li>Designed the helical gear transmission and fabricated a symmetric NACA-profile aluminium rudder (MAG welding).</li></ul>
+  <ul><li>Thin-walled (1.16 mm) AlSi13 part from CAD to poured casting: feeders and gating sized from solidification simulation, 3D-printed sand mould, measured metal-to-part ratio 2.89 against 2.93 predicted.</li></ul>
 </div>
 <div class="cv-item">
   <div class="cv-head"><b>Turbo-Compressor Prototype, R&amp;D project</b><span class="cv-date"></span></div>
   <div class="cv-sub">2025. Ansys VistaCCD, Siemens Star-CCM+, 3D printing.</div>
   
-  <ul><li>Designed a centrifugal compressor first stage analytically, validated it via symmetry-reduced CFD (3% compression error with respect to the simulation), and 3D-printed a functional prototype.</li></ul>
+  <ul><li>Centrifugal compressor stage designed analytically, validated by symmetry-reduced CFD (within 5% of the 3.5 bar target), 3D-printed and tested.</li></ul>
+</div>
+<div class="cv-item">
+  <div class="cv-head"><b>ESC-50 Environmental Sound Classification</b><span class="cv-date"></span></div>
+  <div class="cv-sub">2026. PyTorch, librosa, FastAPI, Docker, HuggingFace Spaces.</div>
+  
+  <ul><li>Self-taught, end to end: reimplemented the Salamon &amp; Bello (2017) CNN and extended it from 10 to 50 classes (74% over five folds), served as a FastAPI + Docker endpoint.</li></ul>
 </div>
 <h2>Skills</h2>
-<table class="kv"><tr><td class="k">Programming</td><td>Python, C++/CUDA, SQL, TypeScript/Next.js, Bash/Shell</td></tr><tr><td class="k">ML &amp; Data</td><td>PyTorch, scikit-learn, XGBoost/LightGBM/CatBoost, NumPy, Pandas, librosa, ONNX, quantization, pruning</td></tr><tr><td class="k">MLOps &amp; Tooling</td><td>Hydra, Ray Tune, Optuna, Docker, FastAPI, Git, Linux, HuggingFace, MATLAB, Ansys</td></tr></table>
+<table class="kv"><tr><td class="k">Programming</td><td>Python, C++, CUDA, SQL, TypeScript/Next.js, Bash/Shell</td></tr><tr><td class="k">ML &amp; Data</td><td>PyTorch, XGBoost/LightGBM/CatBoost, librosa, knowledge distillation, quantization, pruning, ONNX, TensorRT</td></tr><tr><td class="k">MLOps &amp; Tooling</td><td>Hydra, Ray Tune, Optuna, Docker, FastAPI, AWS (Bedrock, S3, CloudTrail), Git, Linux, HuggingFace</td></tr><tr><td class="k">CAD &amp; CFD</td><td>CATIA/3DExperience, Siemens Star-CCM+, Ansys, Abaqus, MATLAB</td></tr></table>
 <h2>Languages</h2>
 <table class="kv"><tr><td class="k">French</td><td>Native</td></tr><tr><td class="k">Italian</td><td>C2</td></tr><tr><td class="k">English</td><td>C1 (TOEIC 990/990)</td></tr><tr><td class="k">German</td><td>B1/B2 (self-taught)</td></tr></table>
 </main>

@@ -1,17 +1,18 @@
 ---
 layout: page
-title: AlphaForge Datathon AWS x BNC
-description: Multi-agent geopolitical risk review of an investment portfolio, vibe-coded in 24 hours for the PolyFinances Datathon 2026
+title: PolyAi Georisk
+description: Geopolitical risk of an investment portfolio, scored for the investor who holds it, built in 24 hours for the PolyFinances Datathon 2026
 date: "November 2026"
 category: /ML&AI
 related_publications: false
 ---
 
-- **Context:** PolyFinances Datathon 2026 (November 2026), team of four, vibe-coded in 24 hours
+- **Context:** AlphaForge challenge, PolyFinances Datathon 2026 (National Bank × AWS), November 2026. Team of four, built in 24 hours
 - **Role:** Team lead and integrator: architecture, LLM layer, web app and pipeline
 - **Stack:** Python, AWS Bedrock (Converse API), CloudTrail Lake, S3, FastAPI, htmx, D3, Vercel
+- **Links:** [One-pager (PDF)](/assets/pdf/polyai_georisk_onepager.pdf) · [Code](https://github.com/mateo-496/alphaforge)
 
-AlphaForge reviews the geopolitical risk of an investment portfolio and fits the review to the investor's profile. A web form takes the holdings and a risk profile. Agents gather facts from live sources (SEC filings, Yahoo Finance, the Geopolitical Risk index, the World Bank). Code computes every number. The report explains the score and proposes changes that fit the profile.
+PolyAi Georisk reviews the geopolitical risk of an investment portfolio and fits the review to the investor's profile. A web form takes the holdings and a risk profile. Agents gather facts from live sources (SEC filings, Yahoo Finance, the Geopolitical Risk index, the World Bank). Code computes every number. The report explains the score and proposes changes that fit the profile.
 
 <figure style="text-align:center">
   <video src="/assets/video/alphaforge_demo.mp4"
@@ -49,5 +50,3 @@ Every LLM call goes through one wrapper on Bedrock Converse. Each call records t
 I set up the project (Bedrock access, data schemas, conventions shared by the agents), built the LLM layer and the web app, wired the agents into the pipeline, and merged the four branches into the final version. I also deployed the demo on Vercel, replaying cached portfolios so it runs within serverless time limits.
 
 Team: Mateo Mangialomini, Cedric Vaval, Luc Moulot, Andy Koutou.
-
-[Code](https://github.com/mateo-496/alphaforge)

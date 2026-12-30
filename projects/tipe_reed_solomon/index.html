@@ -4,14 +4,18 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Reed-Solomon codes | Mateo Mangialomini</title>
-<meta name="description" content="TIPE presentation (in French) on the principle and use of Reed-Solomon error-correcting codes">
+<meta name="description" content="Implementing the error-correcting codes behind QR codes and deep-space links, from Galois fields up">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=0256271f">
+<link rel="stylesheet" href="/assets/css/style.css?v=4f486b5f">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
+  onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'\\(',right:'\\)',display:false}]})"></script>
 </head>
 <body>
 <div class="wrap">
@@ -21,8 +25,24 @@
 </header>
 <main>
 <h1>Reed-Solomon codes</h1>
-<p class="lead">TIPE presentation (in French) on the principle and use of Reed-Solomon error-correcting codes</p>
+<p class="lead">Implementing the error-correcting codes behind QR codes and deep-space links, from Galois fields up</p>
 <article class="project">
+<ul>
+<li><strong>Context:</strong> TIPE, the research project of the French <em>classes préparatoires</em>, 2022–2023. The year's theme was the city, so the starting point was error-free communication between traffic lights</li>
+<li><strong>Stack:</strong> Python, written from scratch with no external library</li>
+</ul>
+<p>Reed-Solomon codes repair data that arrives corrupted. They are what lets a scratched QR code still scan and a probe keep talking to Earth. A message of \(k\) symbols is sent as \(n\) symbols; the \(n-k\) extra ones let the receiver find and fix errors, up to the Singleton bound \(2 \times \text{errors} + \text{erasures} \leq n-k\).</p>
+<h2>How it works</h2>
+<p>A message is cut into bytes, and each byte is read as an element of the Galois field \(\mathbb{F}_{256}\), where addition is XOR and every non-zero element is a power of a generator \(\alpha\). The message becomes a polynomial \(M(x)\), and the code sends \(C(x) = M(x) + R(x)\), built to be divisible by the generator polynomial \(G(x) = \prod_{i=1}^{2t}(x - \alpha^i)\).</p>
+<p>Decoding then follows from that divisibility: the syndromes \(S(x)\) are zero for a clean message, Berlekamp-Massey turns non-zero syndromes into the error-locator polynomial \(\Lambda(x)\), its roots give the positions, and Forney's formula gives the values to subtract.</p>
+<h2>What I implemented and measured</h2>
+<p>Field arithmetic, the generator polynomial, encoding, syndromes, Berlekamp-Massey, root search and Forney, all in Python without a library.</p>
+<ul>
+<li><strong>Correctness against theory.</strong> At \(n = 127\), decoding succeeds exactly while the code rate leaves room for the number of errors injected, matching the Singleton bound at 2, 4, 8, 16, 32 and 64 errors.</li>
+<li><strong>Robustness against bit error rate.</strong> RS(31,19), with the most redundancy per symbol, keeps decoding at bit error rates where RS(255,233) has long since failed.</li>
+<li><strong>Speed against the <code>galois</code> library.</strong> My implementation is faster on polynomial division and much faster on evaluation (Horner), but far slower on multiplication, which is quadratic here and the obvious place to use NumPy or logarithm tables.</li>
+</ul>
+<p>The slides below are in French.</p>
 <iframe src="/assets/pdf/tipe_reed_solomon.pdf" width="100%"
         style="aspect-ratio: 4 / 3; border:1px solid #888; border-radius:8px;"></iframe>
 <p><a href="/assets/pdf/tipe_reed_solomon.pdf">Open the PDF in a new tab</a></p>

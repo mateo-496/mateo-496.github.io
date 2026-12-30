@@ -7,66 +7,32 @@ category: /business
 related_publications: false
 ---
 
-**Ranked 1st of 11 teams** on the simulator's combined scorecards after three of the four quarters, as CEO of a virtual boat manufacturer.
+- **Context:** Kalypso business game (Arkhe), Arts et Métiers ParisTech, November 2023. Team of five, one set of decisions per quarter on prices, production, staffing, advertising, credit terms and loans
+- **Result:** 1st overall, 1st on profitability and 1st on cash. Revenue doubled to €8.27M, net profit rose from €0.16M to €1.08M, and return on equity went from about 5% to about 35%
 
-- **Context:** Kalypso business game (Arkhe), Arts et Métiers ParisTech, Aix-en-Provence, November 2023. Team of five.
-- **Stack:** Kalypso simulator, Excel (intermediate management balances, functional balance sheet), French national sector benchmarks.
-- **Result:** 1st of 11 on combined scorecards; revenue roughly doubled year on year to €8.3M; return on equity up from about 5% to about 35%.
+The strategy was to undercut the market slightly and never heavily: a few percent below the competitors' average on every boat in Q1, widening to 11–21% by Q3. Prices only pay if the boats are there, so production ran at capacity before the spring peak and extra stock was bought from another team. Advertising ran at about 2.5 times the normal budget, €60–65k a month against a €24k benchmark, the largest of the 11 teams. The company never went into overdraft.
 
-Kalypso is a turn-based business simulation. Each team takes over the same small company, which builds three boat models (A, B, C), and makes one set of decisions per quarter on prices, production, purchasing, staffing, advertising, credit terms and loans. Every quarter, the simulator scores each company out of 20 on five axes: profitability, cash, customer satisfaction, workshop management and raw-material stock management. Each score compares the company with fixed targets and with its competitors.
+Each chart below opens full size in a new tab.
 
-## Strategy
+<figure>
+  <a href="/assets/img/projects/kalypso_cover.png" target="_blank" rel="noopener">
+    {% include figure.liquid path="assets/img/projects/kalypso_cover.png" title="Combined scorecards for the 11 teams" %}
+  </a>
+  <figcaption>The sum of the simulator's five scorecards, quarter by quarter. Kalypso 9 in blue, the ten other teams in grey.</figcaption>
+</figure>
 
-The core idea was to **undercut the market slightly, never heavily**. Every quarter, the team read the competitors' prices from the market study and set each boat a few percent below the average. That was enough to win buyers without giving the margin away.
+<figure>
+  <a href="/assets/img/projects/kalypso_pricing.png" target="_blank" rel="noopener">
+    {% include figure.liquid path="assets/img/projects/kalypso_pricing.png" title="Price against the competitors' average, and market share by volume" %}
+  </a>
+  <figcaption>Left: our price against the market average, by boat and quarter. Right: share of boats sold, against the ten other teams.</figcaption>
+</figure>
 
-- **Prices below the average on every boat, every quarter.** The gap was 5–8% in Q1 and 6–10% in Q2. In Q3 it widened to 11–21%, with the lowest prices in the market on boats B and C.
-- **Volume to match the prices.** Low prices only pay if the boats are in stock. Production was pushed to capacity before the spring peak, and extra boat A stock was bought from another team.
-- **Heavy advertising.** From Q2 onwards, the monthly advertising budget was €60–65k: €30k on brand advertising, plus €5–20k per boat. The market study puts a normal budget at about €24k a month (€17k brand, €7.2k across the three boats), so the team spent roughly 2.5 times that, the largest advertising budget of the 11 teams. The brand budget alone was already well above normal, and in Q2 and Q3 boat A got ten times its recommended €1k.
-- **Credit terms as a second lever.** Customer payment terms were extended to attract buyers, then shortened when production costs threatened the cash balance. The company never went into overdraft.
-- **A shift to margin late in the year.** The mix moved towards boat C, the highest-margin model. The sales force grew by six, with higher pay and commission, and a new machine was bought for the last quarter.
+<figure>
+  <a href="/assets/img/projects/kalypso_financials.png" target="_blank" rel="noopener">
+    {% include figure.liquid path="assets/img/projects/kalypso_financials.png" title="Full-year results against the year before the takeover" %}
+  </a>
+  <figcaption>The year before we took over, against our year.</figcaption>
+</figure>
 
-## Against the other teams
-
-The pricing translated directly into market share. The team ranked 2nd of 11 on volume share in Q2 and 1st in Q3, with 24% of the boat A market.
-
-<div class="row mt-3">
-    <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid loading="eager" path="assets/img/projects/kalypso_pricing.png" title="Pricing and market share" class="img-fluid rounded z-depth-1" %}
-    </div>
-</div>
-<div class="caption">
-    Left: the team's price against the competitors' average, by boat and quarter. Right: total market share by volume.
-</div>
-
-The team also led the simulator's combined scorecards in every quarter. It was 1st overall, 1st on profitability and 1st on cash.
-
-<div class="row mt-3">
-    <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid loading="eager" path="assets/img/projects/kalypso_cover.png" title="Combined scorecards" class="img-fluid rounded z-depth-1" %}
-    </div>
-</div>
-<div class="caption">
-    The sum of the simulator's five scorecards for each quarter, for Kalypso 9 and the 10 other teams.
-</div>
-
-## Results
-
-945 boats were sold over the year. Compared with the year before the takeover, revenue doubled to €8.27M, value added nearly tripled to €3.23M, and net profit rose from €0.16M to €1.08M.
-
-<div class="row mt-3">
-    <div class="col-sm mt-3 mt-md-0">
-        {% include figure.liquid loading="eager" path="assets/img/projects/kalypso_financials.png" title="Full-year results" class="img-fluid rounded z-depth-1" %}
-    </div>
-</div>
-<div class="caption">
-    Full-year results: the year before the takeover against the team's year.
-</div>
-
-
-## Team
-
-- Leïla Bouazzaoui: Head of Sales
-- Marceau Imbert: Chief Accountant
-- Dorian Mandrino: Production and Commercial Strategy Lead
-- Mateo Mangialomini: CEO
-- Lény Mazzonetto: Sales Director
+Team: Leïla Bouazzaoui (sales), Marceau Imbert (accounting), Dorian Mandrino (production and commercial strategy), Mateo Mangialomini (CEO), Lény Mazzonetto (sales director).

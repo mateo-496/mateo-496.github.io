@@ -3,15 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AlphaForge Datathon AWS x BNC | Mateo Mangialomini</title>
-<meta name="description" content="Multi-agent geopolitical risk review of an investment portfolio, vibe-coded in 24 hours for the PolyFinances Datathon 2026">
+<title>PolyAi Georisk | Mateo Mangialomini</title>
+<meta name="description" content="Geopolitical risk of an investment portfolio, scored for the investor who holds it, built in 24 hours for the PolyFinances Datathon 2026">
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="icon" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=0256271f">
+<link rel="stylesheet" href="/assets/css/style.css?v=4f486b5f">
 </head>
 <body>
 <div class="wrap">
@@ -20,15 +20,16 @@
   <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/" class=active>Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a><button id="theme" type="button" aria-label="Switch between light and dark mode"></button></nav>
 </header>
 <main>
-<h1>AlphaForge Datathon AWS x BNC</h1>
-<p class="lead">Multi-agent geopolitical risk review of an investment portfolio, vibe-coded in 24 hours for the PolyFinances Datathon 2026</p>
+<h1>PolyAi Georisk</h1>
+<p class="lead">Geopolitical risk of an investment portfolio, scored for the investor who holds it, built in 24 hours for the PolyFinances Datathon 2026</p>
 <article class="project">
 <ul>
-<li><strong>Context:</strong> PolyFinances Datathon 2026 (November 2026), team of four, vibe-coded in 24 hours</li>
+<li><strong>Context:</strong> AlphaForge challenge, PolyFinances Datathon 2026 (National Bank × AWS), November 2026. Team of four, built in 24 hours</li>
 <li><strong>Role:</strong> Team lead and integrator: architecture, LLM layer, web app and pipeline</li>
 <li><strong>Stack:</strong> Python, AWS Bedrock (Converse API), CloudTrail Lake, S3, FastAPI, htmx, D3, Vercel</li>
+<li><strong>Links:</strong> <a href="/assets/pdf/polyai_georisk_onepager.pdf">One-pager (PDF)</a> · <a href="https://github.com/mateo-496/alphaforge">Code</a></li>
 </ul>
-<p>AlphaForge reviews the geopolitical risk of an investment portfolio and fits the review to the investor's profile. A web form takes the holdings and a risk profile. Agents gather facts from live sources (SEC filings, Yahoo Finance, the Geopolitical Risk index, the World Bank). Code computes every number. The report explains the score and proposes changes that fit the profile.</p>
+<p>PolyAi Georisk reviews the geopolitical risk of an investment portfolio and fits the review to the investor's profile. A web form takes the holdings and a risk profile. Agents gather facts from live sources (SEC filings, Yahoo Finance, the Geopolitical Risk index, the World Bank). Code computes every number. The report explains the score and proposes changes that fit the profile.</p>
 <figure style="text-align:center">
   <video src="/assets/video/alphaforge_demo.mp4"
          autoplay muted loop playsinline controls
@@ -58,7 +59,6 @@
 <h2>My part</h2>
 <p>I set up the project (Bedrock access, data schemas, conventions shared by the agents), built the LLM layer and the web app, wired the agents into the pipeline, and merged the four branches into the final version. I also deployed the demo on Vercel, replaying cached portfolios so it runs within serverless time limits.</p>
 <p>Team: Mateo Mangialomini, Cedric Vaval, Luc Moulot, Andy Koutou.</p>
-<p><a href="https://github.com/mateo-496/alphaforge">Code</a></p>
 </article>
 <p class="back"><a href="/projects/">&larr; All projects</a></p>
 </main>

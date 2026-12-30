@@ -39,7 +39,7 @@ icon_labels:
   esc50_demo: Sound demo
   tipe_reed_solomon: Reed-Solomon
   wind_turbine_gearbox: Wind gearbox
-  alphaforge_agentic: AlphaForge
+  alphaforge_agentic: Georisk
   kalypso: Kalypso
 # thumbnail per project slug (file under /assets/img/projects/)
 thumbs:
@@ -49,7 +49,7 @@ thumbs:
   amr_genomes: amr-plate.jpg
   esc50_demo: esc50-demo.png
   hnefatafl: hnefatafl.svg
-  alphaforge_agentic: alphaforge-scenarios.png
+  alphaforge_agentic: alphaforge-map.png
   foundry_casting: foundry-final-part.jpg
   wind_turbine_gearbox: wind-gearbox-full.jpg
   kalypso: kalypso_cover.png

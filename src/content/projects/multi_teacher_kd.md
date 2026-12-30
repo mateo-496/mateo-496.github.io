@@ -13,7 +13,7 @@ related_publications: false
 
 - **Authors:** Mateo Mangialomini, Émilien René, Sébastien Leclaire, David Vidal, Nicolas Saunier (Polytechnique Montréal) and Olivier Caron-Grenier (Atelier7Hz)
 - **Context:** Master's thesis, Polytechnique Montréal × Atelier7Hz
-- **Status:** Preprint, first author, targeting EUSIPCO 2027. The code is under NDA and will be released later.
+- **Status:** In preparation, first author, targeting EUSIPCO 2027. The code is under NDA and will be released later.
 - **Stack:** PyTorch, Hydra, Optuna, ONNX, TensorRT
 
 Audio transformers pretrained on AudioSet (BEATs, EAT, AST, PaSST) reach state-of-the-art tagging accuracy, but with around 90M parameters they are too heavy for fixed acoustic monitoring stations. Small CNNs fit those devices and can come close to the transformers when distilled from them. Existing multi-teacher methods, however, either average the teachers' outputs, match their features one clip at a time, or fuse their relations into a single target computed within the mini-batch.
@@ -58,16 +58,6 @@ Audio transformers pretrained on AudioSet (BEATs, EAT, AST, PaSST) reach state-o
 - **The relational term does the work.** On FSD50K, removing it costs 1.23 mAP, while removing logit distillation changes almost nothing. Replacing the soft target with a one-hot target costs 0.53 mAP, and confidence weighting of the teachers changes mAP by at most 0.02.
 - **More accurate teachers are not always better teachers.** PaSST is the second-best teacher, but it's the worst one to distill from alone, and adding it to the three others lowers mAP. AST, the weakest teacher, is the second-best one alone.
 - **Distillation needs teachers that disagree.** On the aircraft dataset, all methods stay within 0.7 points of no distillation: 14% of the validation clips are misclassified by all five teachers.
-
-## Compression (thesis)
-
-The thesis extends the paper with deployment work: INT8 quantization (SmoothQuant, under 1 mAP loss), structured pruning and joint pruning-quantization, used to map the accuracy-compute trade-off for the Raspberry Pi 4B.
-
-<figure style="text-align:center">
-  <img src="/assets/img/projects/map_vs_macs.png" alt="mAP versus MACs for compressed students"
-       style="width:100%; max-width:560px; border-radius:8px;">
-  <figcaption>Accuracy versus compute for compressed students on FSD50K. Marker area shows model size.</figcaption>
-</figure>
 
 ## Engineering
 

@@ -175,16 +175,19 @@
   .wrap:has(#tafl){padding-top:12px}
   .wrap:has(#tafl) header{margin-bottom:10px}
   .wrap:has(#tafl) h1{font-size:22px;margin:0 0 2px}
-  .wrap:has(#tafl) .lead{font-size:15px;margin:0 0 10px}
+  .wrap:has(#tafl) .lead{font-size:15px;line-height:1.45;margin:0 0 10px}
   .tafl-main{row-gap:4px}
   .tafl-strip{min-height:24px;font-size:13px}
   #tafl-bottom{margin-top:16px}
-  #tafl{--above:128px;--board:clamp(250px,100vh - var(--above) - 86px,700px);--w:calc(var(--board) + 336px);
+  #tafl{--above:150px;--board:clamp(250px,min(100vh - var(--above) - 86px,100vw - 396px),700px);--w:calc(var(--board) + 336px);
     width:var(--w);grid-template-columns:minmax(0,1fr) 280px;margin:0 calc((100% - var(--w))/2) 1.6em}
 }
-@media (min-width:761px) and (max-width:1000px){#tafl{--w:min(var(--board) + 336px,100%)}}
 @media (max-width:760px){
-  #tafl{grid-template-columns:minmax(0,1fr);gap:10px}
+  .wrap:has(#tafl){padding-top:12px}
+  .wrap:has(#tafl) header{margin-bottom:10px}
+  .wrap:has(#tafl) h1{font-size:21px;margin:0 0 2px}
+  .wrap:has(#tafl) .lead{font-size:14px;line-height:1.4;margin:0}
+  #tafl{margin-top:10px;grid-template-columns:minmax(0,1fr);gap:10px}
   .tafl-main{grid-template-columns:9px minmax(0,1fr);gap:6px 19px}
   #tafl-board{border-width:2px}
   #tafl-board .sq[data-rank]::after{right:calc(100% + 7px)}

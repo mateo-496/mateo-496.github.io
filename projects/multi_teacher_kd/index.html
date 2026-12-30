@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=0256271f">
+<link rel="stylesheet" href="/assets/css/style.css?v=4f486b5f">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"
@@ -34,7 +34,7 @@
 <ul>
 <li><strong>Authors:</strong> Mateo Mangialomini, Émilien René, Sébastien Leclaire, David Vidal, Nicolas Saunier (Polytechnique Montréal) and Olivier Caron-Grenier (Atelier7Hz)</li>
 <li><strong>Context:</strong> Master's thesis, Polytechnique Montréal × Atelier7Hz</li>
-<li><strong>Status:</strong> Preprint, first author, targeting EUSIPCO 2027. The code is under NDA and will be released later.</li>
+<li><strong>Status:</strong> In preparation, first author, targeting EUSIPCO 2027. The code is under NDA and will be released later.</li>
 <li><strong>Stack:</strong> PyTorch, Hydra, Optuna, ONNX, TensorRT</li>
 </ul>
 <p>Audio transformers pretrained on AudioSet (BEATs, EAT, AST, PaSST) reach state-of-the-art tagging accuracy, but with around 90M parameters they are too heavy for fixed acoustic monitoring stations. Small CNNs fit those devices and can come close to the transformers when distilled from them. Existing multi-teacher methods, however, either average the teachers' outputs, match their features one clip at a time, or fuse their relations into a single target computed within the mini-batch.</p>
@@ -107,14 +107,6 @@
 <li><strong>More accurate teachers are not always better teachers.</strong> PaSST is the second-best teacher, but it's the worst one to distill from alone, and adding it to the three others lowers mAP. AST, the weakest teacher, is the second-best one alone.</li>
 <li><strong>Distillation needs teachers that disagree.</strong> On the aircraft dataset, all methods stay within 0.7 points of no distillation: 14% of the validation clips are misclassified by all five teachers.</li>
 </ul>
-<h2>Compression (thesis)</h2>
-<p>The thesis extends the paper with deployment work: INT8 quantization (SmoothQuant, under 1 mAP loss), structured pruning and joint pruning-quantization, used to map the accuracy-compute trade-off for the Raspberry Pi 4B.</p>
-<figure style="text-align:center">
-  <img src="/assets/img/projects/map_vs_macs.png" alt="mAP versus MACs for compressed students"
-       style="width:100%; max-width:560px; border-radius:8px;">
-  <figcaption>Accuracy versus compute for compressed students on FSD50K. Marker area shows model size.</figcaption>
-</figure>
-
 <h2>Engineering</h2>
 <ul>
 <li>Wrote custom C++/CUDA kernels for mel-spectrogram computation (shared-memory 2D tiling), a <strong>2x speedup</strong> over torchaudio on an RTX 5090 during training.</li>

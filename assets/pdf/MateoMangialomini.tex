@@ -8,7 +8,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage[none]{hyphenat}
 \usepackage{fancyhdr}
-\usepackage[top=0.45in, bottom=0.45in, left=0.55in, right=0.55in]{geometry}
+\usepackage[top=0.38in, bottom=0.38in, left=0.5in, right=0.5in]{geometry}
 
 \pagestyle{fancy}
 \fancyhf{}
@@ -32,7 +32,7 @@
 \noindent
 \begin{tabular*}{\textwidth}{@{}l@{\extracolsep{\fill}}r@{}}
   \textbf{\Large Mateo Mangialomini} &
-    \href{mailto:mateo496@protonmail.com}{mateo496@protonmail.com} $\,|\,$ +1 (438) 815-9951 \\
+    \href{mailto:mateo496@protonmail.com}{mateo496@protonmail.com} \\
   {\large M.Sc.A. Candidate in ML/AI --- Polytechnique Montréal} &
     Montréal, QC, Canada \\
   \href{https://mateo-496.github.io}{mateo-496.github.io} $\,|\,$
@@ -56,94 +56,88 @@
 \entry{Graduate Researcher --- Polytechnique Montréal $\times$ Atelier7Hz}{Montréal, Canada}
   {Multi-teacher knowledge distillation for edge sound event detection}{Jan 2026 -- Present}
 \begin{bullets}
-\item Authored PTRD, a multi-teacher relational KD method distilling five audio teachers (up to 90M params) into $<$5M-param students; beats \textbf{9 KD methods} on FSD50K (\textbf{+0.48 mAP}) and ESC-50 (\textbf{+1.48 pts acc.}), with gains up to \textbf{+11.1 pts} for the smallest student. First-author preprint (EUSIPCO 2027).
-\item Mapped the accuracy--compute Pareto front across pruning, INT8 quantization, and combined schemes to select operating points for Raspberry Pi 4B deployment.
-\item Wrote custom C++/CUDA kernels for mel-spectrogram computation with shared-memory 2D tiling, achieving a \textbf{2$\times$ speedup} over torchaudio on an NVIDIA RTX 5090 during training.
-\item Rewrote the inherited training pipeline (PyTorch, Hydra, Ray Tune/Optuna, ONNX) for scene classification and flyover detection, removing unnecessary CPU--GPU synchronization calls to speed up training by \textbf{13\%}.
+\item Authored PTRD, a multi-teacher relational KD method distilling five audio teachers (90M params) into $<$5M-param students: beats \textbf{9 KD methods} on FSD50K (\textbf{+0.48 mAP}) and ESC-50 (\textbf{+1.48 pts}), up to \textbf{+11.1} for the smallest.
+\item Custom C++/CUDA mel-spectrogram kernels with shared-memory 2D tiling, \textbf{2$\times$ faster} than torchaudio on an RTX 5090.
+\item Rewrote the inherited training pipeline (PyTorch, Hydra, Optuna, ONNX); removing needless CPU--GPU synchronization made training \textbf{13\%} faster.
 \end{bullets}
-\vspace{3pt}
+
+\section{Publications}
+\entry{\href{https://mateo-496.github.io/projects/multi_teacher_kd/}{Per-Teacher Relational Distillation for Efficient Audio Classification}}{In preparation}
+  {M. Mangialomini, É. René, S. Leclaire, D. Vidal, N. Saunier, O. Caron-Grenier}{Targeting EUSIPCO 2027}
+
+\entry{\href{https://mateo-496.github.io/projects/safety_gates/}{Cross-Metric Selection Bias and Adaptive Reuse in Safety Gates}}{Preprint}
+  {M. Mangialomini, B. Abdallah, J. Lee, N. Sharma, El Haddad Hamza (author order drawn at random)}{Dec 2026}
 
 \section{Education}
 
 \entry{M.Sc.A. in ML/AI --- Polytechnique Montréal}{Montréal, Canada}
-  {Thesis: Multi-teacher knowledge distillation for edge audio classification}{Sep 2025 -- Apr 2027}
+  {Thesis (defence Apr 2027): Multi-teacher knowledge distillation for edge audio classification}{Sep 2025 -- Apr 2027}
 \begin{bullets}
 \item Coursework: Deep Learning (A.~Courville, Mila) A*, Probabilistic ML (C.~Pal) A*, Machine Learning A.
 \end{bullets}
-\vspace{3pt}
 
-\entry{Arts et Métiers ParisTech --- Top French Engineering School --- Class Rank: 2 /1149}{France}
+\entry{Arts et Métiers ParisTech --- Top French Engineering School --- Class Rank: 1 / 150}{France}
   {Mechanical, Electrical \& Industrial Engineering --- Double degree with Polytechnique Montréal}{2023 -- 2027}
 \begin{bullets}
-  \item Coursework: Solid Mechanics, Fluid Mechanics, Vibration \& Dynamics, Computational Engineering, AI; hands-on machining, casting and welding.
+  \item Coursework: Solid and Fluid Mechanics, Vibration \& Dynamics, Computational Engineering, AI; machining, casting and welding.
 \end{bullets}
-\vspace{3pt}
 
-\entry{CPGE (Preparatory Classes) --- Lycée Masséna}{Nice, France}
-  {Intensive mathematics \& physics for Grandes Écoles entrance exams}{2021 -- 2023}
-\vspace{3pt}
-
-\entry{Baccalauréat, High Honors --- Lycée International de Valbonne (CIV)}{Valbonne, France}
-  {Mathematics \& Physics --- International curriculum in Italian}{2021}
-\vspace{3pt}
+\entry{CPGE (Preparatory Classes) --- Lycée Masséna, Nice}{France}
+  {Intensive mathematics \& physics; Baccalauréat with High Honors, CIV Valbonne (2021)}{2021 -- 2023}
 
 \section{Leadership \& Involvement}
 
 \entry{PolyAI --- Competitions Department (Gestionnaire)}{Montréal, Canada}
   {Polytechnique Montréal AI student association}{Mar 2026 -- Present}
 \begin{bullets}
-  \item Coordinate ML competition training and compete in hackathons; event staff at CodeML, Polytechnique's ML hackathon.
+  \item Coordinate ML competition training and compete in hackathons; event staff at CodeML.
 \end{bullets}
 
 \section{Professional Experience}
 
 \entry{Airbus Helicopters --- Prototype Department}{Marignane, France}
   {Intern --- Shop Floor}{Jun -- Jul 2024}
-% \begin{bullets}
-%   \item Performed maintenance and flight-preparation procedures on prototype helicopters (H160) under aerospace quality and safety standards.
-% \end{bullets}
-\vspace{3pt}
 
 \entry{MANE --- Flavor \& Fragrance Manufacturer}{Le Bar-sur-Loup, France}
   {Technical Maintenance Worker}{Jul -- Aug 2023}
-\vspace{3pt}
-% \begin{bullets}
-%   \item Diagnosed faults and overhauled industrial pumps and motors, performing on-site and workshop repairs to minimize production downtime.
-% \end{bullets}
 \section{Projects}
 
-\entry{ESC-50 Environmental Sound Classification --- \href{https://mateo496-esc50-model.hf.space/}{live demo}}{}
-  {PyTorch, librosa, FastAPI, Docker, HuggingFace Spaces}{2026}
+\entry{\href{https://mateo-496.github.io/projects/hnefatafl/}{Hnefatafl Engine} --- \href{https://mateo-496.github.io/projects/hnefatafl/}{play in the browser}}{}
+  {C++20, PyTorch, WebAssembly}{2026 -- Present}
 \begin{bullets}
-\item End-to-end deep learning project, self-taught: extended the Salamon \& Bello (2017) CNN from 10 to 50 classes maintaining accuracy and deployed it as a FastAPI + Docker endpoint with a real-time web UI.
+  \item Alpha-beta search and an 11,649-weight network trained by self-play: \textbf{+462 Elo} over the first version, and it runs in the browser.
 \end{bullets}
-\vspace{3pt}
 
-\entry{Kaggle Competition --- 3rd / 39}{}
+\entry{\href{https://mateo-496.github.io/projects/amr_genomes/}{Kaggle Competition} --- 3rd / 39}{}
   {XGBoost, CatBoost, LightGBM}{2025}
 \begin{bullets}
-  \item Predicted E.~coli antibiotic resistance from 1M-dimensional sparse genomic features under class imbalance and phylogenetic distribution shift, using an out-of-fold calibrated mixture-of-experts gradient boosting ensemble.
+  \item E.~coli antibiotic resistance from 1M sparse genomic features, under class imbalance and phylogenetic shift. Weighted gradient-boosting ensemble with out-of-fold weights; chose robustness over public score: \textbf{0.752} macro F1 on the private split against 0.695.
 \end{bullets}
-\vspace{3pt}
 
-\entry{Hydrogadz --- Monaco Energy Boat Challenge 2025}{Monaco}
-  {Student association --- electric boat}{2025}
+\entry{\href{https://mateo-496.github.io/projects/foundry_casting/}{Aluminium Sand Casting} --- Foundry Project}{}
+  {CATIA V5, ESI QuikCAST, 3D-printed sand mould}{2024}
 \begin{bullets}
-  \item Designed the helical gear transmission and fabricated a symmetric NACA-profile aluminium rudder (MAG welding).
+  \item Thin-walled (1.16 mm) AlSi13 part from CAD to poured casting: feeders and gating sized from solidification simulation, 3D-printed sand mould, measured metal-to-part ratio \textbf{2.89} against 2.93 predicted.
 \end{bullets}
-\vspace{3pt}
 
-\entry{Turbo-Compressor Prototype --- R\&D Project}{}
+\entry{\href{https://mateo-496.github.io/projects/turbo_compressor/}{Turbo-Compressor Prototype} --- R\&D Project}{}
   {Ansys VistaCCD, Siemens Star-CCM+, 3D printing}{2025}
 \begin{bullets}
-  \item Designed a centrifugal compressor first stage analytically, validated it via symmetry-reduced CFD (3\% compression error achieved wrt the simulation), and 3D-printed a functional prototype.
+  \item Centrifugal compressor stage designed analytically, validated by symmetry-reduced CFD (within \textbf{5\%} of the 3.5 bar target), 3D-printed and tested.
+\end{bullets}
+
+\entry{\href{https://mateo-496.github.io/projects/esc50_demo/}{ESC-50 Environmental Sound Classification} --- \href{https://mateo496-esc50-model.hf.space/}{live demo}}{}
+  {PyTorch, librosa, FastAPI, Docker, HuggingFace Spaces}{2026}
+\begin{bullets}
+\item Self-taught, end to end: reimplemented the Salamon \& Bello (2017) CNN and extended it from 10 to 50 classes (\textbf{74\%} over five folds), served as a FastAPI + Docker endpoint.
 \end{bullets}
 
 \section{Technical Skills \& Languages}
 \begin{bullets}
-  \item \textbf{Languages:} Python, C++/CUDA, SQL, TypeScript/Next.js, Bash/Shell
-  \item \textbf{ML \& Data:} PyTorch, scikit-learn, XGBoost/LightGBM/CatBoost, NumPy, Pandas, librosa, ONNX, quantization, pruning
-  \item \textbf{MLOps \& Tooling:} Hydra, Ray Tune, Optuna, Docker, FastAPI, Git, Linux, HuggingFace, MATLAB, Ansys
+  \item \textbf{Programming:} Python, C++, CUDA, SQL, TypeScript/Next.js, Bash/Shell
+  \item \textbf{ML \& Data:} PyTorch, XGBoost/LightGBM/CatBoost, librosa, knowledge distillation, quantization, pruning, ONNX, TensorRT
+  \item \textbf{MLOps \& Tooling:} Hydra, Ray Tune, Optuna, Docker, FastAPI, AWS (Bedrock, S3, CloudTrail), Git, Linux, HuggingFace
+  \item \textbf{CAD \& CFD:} CATIA/3DExperience, Siemens Star-CCM+, Ansys, Abaqus, MATLAB
   \item \textbf{Spoken:} French (native), Italian (C2), English (C1 --- TOEIC 990/990), German (B1/B2 --- self-taught)
 \end{bullets}
 
