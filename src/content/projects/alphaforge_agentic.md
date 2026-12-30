@@ -16,7 +16,8 @@ PolyAi Georisk reviews the geopolitical risk of an investment portfolio and fits
 
 <figure style="text-align:center">
   <video src="/assets/video/alphaforge_demo.mp4"
-         autoplay muted loop playsinline controls
+         poster="/assets/img/projects/alphaforge-demo-poster.jpg"
+         preload="none" muted loop playsinline controls
          style="width:100%; max-width:720px; border-radius:8px; border:1px solid #ddd;"></video>
   <figcaption>A 28-holding portfolio going through the pipeline, from market data and filings to the recommendations.</figcaption>
 </figure>
