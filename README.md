@@ -18,7 +18,7 @@ Plain static site (no Jekyll/Ruby), based on [Jon Barron's website template](htt
 
 1. Drop a `.md` file in `src/content/projects/` (same front matter as the others).
 2. Put its thumbnail in `assets/img/projects/` and add a line under `thumbs:` in `src/site.yml`.
-3. Add its name to `project_order:` in `src/site.yml`, where you want it to appear. The first `home_projects` of that list are shown on the home page.
+3. Add its name to `project_order:` in `src/site.yml`, where you want it to appear. The first `home_projects` of that list are featured on the home page and at the top of the projects page; the rest go under "Other projects".
 4. Rebuild. The build reads each thumbnail's size (Pillow), so rebuild whenever a thumbnail changes.
 
 ## Features

@@ -203,12 +203,27 @@ def project_row(p):
 </div>"""
 
 
+def compact_row(p):
+    """A smaller row with a small thumbnail, for the "Other projects" list."""
+    img = f'<img src="/assets/img/projects/{p["thumb"]}" alt="" loading="lazy">' if p["thumb"] else ""
+    meta = " · ".join(x for x in [CAT_LABEL.get(p["category"], p["category"]), p["date"]] if x)
+    return f"""<div class="other">
+  <a class="other-thumb" href="/projects/{p['slug']}/" tabindex="-1" aria-hidden="true">{img}</a>
+  <div class="other-info">
+    <div class="other-head"><a class="title" href="/projects/{p['slug']}/">{e(p['title'])}</a><span class="meta">{e(meta)}</span></div>
+    <p>{e(p['desc'])}</p>
+  </div>
+</div>"""
+
+
 def build_projects():
-    parts = ["<h1>Projects</h1>"]
-    for key, label in site["categories"]:
-        rows = [project_row(p) for p in projects if p["category"] == key]
-        if rows:
-            parts.append(f"<h2>{e(label)}</h2>\n" + "\n".join(rows))
+    n = site["home_projects"]  # the same projects are featured here and on the home page
+    parts = ["<h1>Projects</h1>", "<h2>Featured</h2>"]
+    parts += [project_row(p) for p in projects[:n]]
+    if projects[n:]:
+        parts.append("<h2>Other projects</h2>")
+        parts += [compact_row(p) for p in projects[n:]]
+    parts.append(margin_icons(projects))
     write("projects/index.html", page("Projects", "\n".join(parts), "/projects/"))
 
     for p in projects:
@@ -222,13 +237,14 @@ def build_projects():
 
 
 # ------------------------------------------------------------------ home ----
-def margin_icons():
-    """The project icons that fade in and out beside the home page (assets/js/margin-icons.js).
+def margin_icons(shown):
+    """The icons of the `shown` projects, which fade in and out in the page margins (assets/js/margin-icons.js).
+    The home page shows the featured projects, the projects page shows them all.
     A project needs src/icons/<slug>.svg and a name in icon_labels, in site.yml."""
     links = "\n".join(
         f'<a href="/projects/{p["slug"]}/">{(SRC / "icons" / (p["slug"] + ".svg")).read_text().strip()}'
         f'<span>{e(site["icon_labels"][p["slug"]])}</span></a>'
-        for p in projects
+        for p in shown
         if p["slug"] in site["icon_labels"] and (SRC / "icons" / (p["slug"] + ".svg")).is_file())
     return f'''<div id="margin-icons" hidden>
 {links}
@@ -255,7 +271,7 @@ def build_home():
 <h2>Selected projects</h2>
 {top}
 <p class="more"><a href="/projects/">All projects &rarr;</a></p>
-{margin_icons()}"""
+{margin_icons(projects[: site["home_projects"]])}"""
     write("index.html", page(NAME, body, "/"))
 
 

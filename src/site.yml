@@ -3,7 +3,7 @@ tagline: M.Sc.A. candidate in ML/AI at Polytechnique Montréal × Atelier7Hz
 locations: ["Montréal, QC, Canada", "Cannes, France"]
 photo: /assets/img/profilepicture.jpg
 description: Portfolio of Mateo Mangialomini, ML/AI research on efficient models.
-# categories shown on the projects page, in this order
+# labels of the project categories, shown next to each project's date
 categories:
   - ["/research", "Research"]
   - ["/ML&AI", "ML & AI"]
@@ -24,9 +24,11 @@ project_order:
   - wind_turbine_gearbox
   - alphaforge_agentic
   - kalypso
-# the home page shows this many, from the top of the list
+# this many, from the top of the list, are featured: on the home page and at the top of the
+# projects page. The rest go under "Other projects", with a small thumbnail
 home_projects: 5
-# short names under the icons that appear in the margins of the home page
+# short names under the icons that appear in the margins: the featured projects
+# on the home page, all of them on the projects page
 icon_labels:
   multi_teacher_kd: Distillation
   safety_gates: Safety gates

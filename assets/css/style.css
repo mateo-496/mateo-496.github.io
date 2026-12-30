@@ -137,3 +137,12 @@ table.kv td.k{font-weight:700;white-space:nowrap}
   font:inherit;font-size:12px;color:var(--faint);cursor:pointer}
 #margin-icons-toggle:hover{color:var(--hover)}
 #margin-icons-toggle[hidden]{display:none}
+
+/* "Other projects" on the projects page: smaller than the featured ones */
+.other{display:flex;gap:16px;align-items:center;padding:10px 0;border-top:1px solid var(--border)}
+.other-thumb{flex:0 0 84px;height:60px;display:flex;align-items:center;justify-content:center}
+.other-thumb img{width:auto;height:auto;max-width:84px;max-height:60px;border:1px solid var(--border);border-radius:3px;display:block;background:#fff}
+.other-info{flex:1;min-width:0}
+.other-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 16px}
+.other .title{font-size:16px}
+.other p{margin:2px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}

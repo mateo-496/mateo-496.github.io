@@ -1,4 +1,4 @@
-/* The animations of the project icons (src/icons/), on the home page. margin-icons.js adds
+/* The animations of the project icons (src/icons/), on the home and projects pages. margin-icons.js adds
    .play when an icon appears and when the pointer enters it. Without .play, each icon is still,
    in the state where its animation ends. --d delays them until the icon has faded in. */
 #margin-icons{--accent:#f09228}

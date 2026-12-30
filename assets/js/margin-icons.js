@@ -1,4 +1,5 @@
-/* Project icons fade in and out in the home page margins, at most one per side.
+/* Project icons fade in and out in the margins of the home and projects pages,
+   at most one per side.
    Each is a normal link to its project page. Nothing runs on touch devices or
    with reduced motion, and nothing shows when the margins are too narrow. */
 (function () {
