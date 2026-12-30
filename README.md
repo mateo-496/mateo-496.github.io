@@ -21,6 +21,13 @@ Plain static site (no Jekyll/Ruby), based on [Jon Barron's website template](htt
 3. Add its name to `project_order:` in `src/site.yml`, where you want it to appear. The first `home_projects` of that list are featured on the home page and at the top of the projects page; the rest go under "Other projects".
 4. Rebuild. The build reads each thumbnail's size (Pillow), so rebuild whenever a thumbnail changes.
 
+## Share cards
+
+`assets/img/share/*.png` are the 1200x630 images social apps show when a link is shared.
+Regenerate them with `python3 src/make_share_cards.py` after editing `share_card:` or
+`share_cards:` in `src/site.yml`, or after changing one of those projects' thumbnails.
+Pages with no card of their own use `default.png`.
+
 ## Features
 
 - **Dark mode:** a toggle on every page, stored in `localStorage`; follows the system theme by default.

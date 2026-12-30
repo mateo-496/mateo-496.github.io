@@ -51,13 +51,34 @@ def md(text):
 NAV = [("Home", "/"), ("Projects", "/projects/"), ("Publications", "/publications/"), ("CV", "/cv/")]
 
 
-def page(title, body, path, desc=None):
+def share_image(slug=None):
+    """The 1200x630 card social apps show when a page is shared."""
+    for ext in ("jpg", "png"):
+        if slug and (ROOT / f"assets/img/share/{slug}.{ext}").exists():
+            return f"/assets/img/share/{slug}.{ext}"
+    return "/assets/img/share/default.png"
+
+
+def page(title, body, path, desc=None, image=None):
     """Wrap `body` in the shared layout. `path` is the page's own URL."""
     nav = " &nbsp;/&nbsp; ".join(
         f'<a href="{u}"{" class=active" if (u == path or (u != "/" and path.startswith(u))) else ""}>{t}</a>'
         for t, u in NAV
     )
     full_title = NAME if path == "/" else f"{title} | {NAME}"
+    # link previews in LinkedIn, Slack, WhatsApp and the rest
+    base = site["url"].rstrip("/")
+    preview = "\n".join([
+        f'<meta property="og:type" content="{"website" if path == "/" else "article"}">',
+        f'<meta property="og:site_name" content="{e(NAME)}">',
+        f'<meta property="og:title" content="{e(full_title)}">',
+        f'<meta property="og:description" content="{e(desc or site["description"])}">',
+        f'<meta property="og:url" content="{base}{path}">',
+        f'<meta property="og:image" content="{base}{image or share_image()}">',
+        '<meta property="og:image:width" content="1200">',
+        '<meta property="og:image:height" content="630">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ])
     # load KaTeX only on pages that contain math ($$...$$ or \(...\))
     katex = ""
     if "$$" in body or "\\(" in body:
@@ -73,6 +94,7 @@ def page(title, body, path, desc=None):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc or site['description'])}">
+{preview}
 <script>try{{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}}catch(e){{}}</script>
 <link rel="icon" href="/assets/img/favicon-32.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -234,7 +256,7 @@ def build_projects():
 {md(p['body'])}
 </article>
 <p class="back"><a href="/projects/">&larr; All projects</a></p>"""
-        write(f"projects/{p['slug']}/index.html", page(p["title"], body, f"/projects/{p['slug']}/", p["desc"]))
+        write(f"projects/{p['slug']}/index.html", page(p["title"], body, f"/projects/{p['slug']}/", p["desc"], share_image(p["slug"])))
 
 
 # ------------------------------------------------------------------ home ----

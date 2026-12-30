@@ -1,8 +1,24 @@
 name: Mateo Mangialomini
+# absolute base URL, used for the link-preview (Open Graph) tags
+url: https://mateo-496.github.io
 tagline: M.Sc.A. candidate in ML/AI at Polytechnique Montréal × Atelier7Hz
 locations: ["Montréal, QC, Canada", "Cannes, France"]
 photo: /assets/img/profilepicture.jpg
 description: Portfolio of Mateo Mangialomini, ML/AI research on efficient models.
+# the 1200x630 cards shown when a link is shared (python3 src/make_share_cards.py)
+share_card:
+  # two columns under the name, split by a rule: the ML side and the engineering side
+  left:
+    - M.Sc.A. in ML/AI
+    - Polytechnique Montréal
+    - × Atelier7Hz
+  right:
+    - Engineering degree
+    - Arts et Métiers ParisTech
+    - Double degree
+# projects worth a card of their own; every other page falls back to default.png
+share_cards: [hnefatafl, multi_teacher_kd, safety_gates]
+
 # labels of the project categories, shown next to each project's date
 categories:
   - ["/research", "Research"]
