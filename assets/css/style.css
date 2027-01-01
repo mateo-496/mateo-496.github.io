@@ -146,6 +146,14 @@ table.kv td.k{font-weight:700;white-space:nowrap}
 .other-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:2px 16px}
 .other .title{font-size:16px}
 .other p{margin:2px 0 0;font-size:15px;line-height:1.45;color:var(--muted)}
+/* Same hover zoom as the featured thumbnails, but smaller: it always fits in the left margin */
+@media (hover:hover) and (min-width:641px){
+  .other-thumb img{transform-origin:right center;transition:transform .2s ease-in-out,box-shadow .2s ease-in-out}
+  .other-thumb:hover img{position:relative;z-index:10;transform:scale(var(--other-zoom,1.25));box-shadow:0 4px 18px rgba(0,0,0,.25)}
+}
+@media (min-width:960px){.other{--other-zoom:2}}
+@media (min-width:1200px){.other{--other-zoom:2.4}}
+@media (min-width:1400px){.other{--other-zoom:2.8}}
 
 /* publications: abstract and BibTeX open on click */
 .pub{margin-bottom:34px}
