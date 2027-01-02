@@ -177,3 +177,24 @@ table.kv td.k{font-weight:700;white-space:nowrap}
 .pub .info{max-width:100%}
 .pub .thumb{height:auto;padding-top:2px}
 .pub pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.5;margin:.5em 0 0;padding:10px 12px;border:1px solid var(--border);border-radius:4px;background:var(--soft)}
+
+/* GitHub contribution calendar on the home page (github-activity.js) */
+#gh{--l0:#ebedf0;--l1:#9be9a8;--l2:#40c463;--l3:#30a14e;--l4:#216e39}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) #gh{--l0:#262b32;--l1:#0e4429;--l2:#006d32;--l3:#26a641;--l4:#39d353}}
+:root[data-theme=dark] #gh{--l0:#262b32;--l1:#0e4429;--l2:#006d32;--l3:#26a641;--l4:#39d353}
+.gh-card{border:1px solid var(--border);border-radius:6px;padding:14px 16px 12px}
+.gh-head{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 16px;margin-bottom:10px;font-size:15px}
+.gh-head a{font-weight:700}
+.gh-text{color:var(--muted);font-variant-numeric:tabular-nums}
+.gh-months,.gh-days{display:grid;grid-template-columns:repeat(var(--weeks,53),minmax(0,1fr));column-gap:3px}
+.gh-months{height:17px;font-size:11px;line-height:1.2;color:var(--faint)}
+.gh-months span{white-space:nowrap;width:0;grid-row:1}
+.gh-days{grid-template-rows:repeat(7,auto);grid-auto-flow:column;row-gap:3px}
+.gh-days i{aspect-ratio:1}
+.gh-card i{border-radius:2px;background:var(--l0)}
+.gh-card .l1{background:var(--l1)}.gh-card .l2{background:var(--l2)}.gh-card .l3{background:var(--l3)}.gh-card .l4{background:var(--l4)}
+.gh-days i:hover{outline:1px solid var(--fg)}
+.gh-key{display:flex;justify-content:flex-end;align-items:center;gap:3px;margin-top:9px;font-size:11px;color:var(--faint)}
+.gh-key i{width:10px;height:10px}
+.gh-key i:first-of-type{margin-left:3px}.gh-key i:last-of-type{margin-right:3px}
+@media (max-width:640px){.gh-card{padding:12px}.gh-months,.gh-days{column-gap:1px}.gh-days{row-gap:1px}.gh-card i{border-radius:1px}}

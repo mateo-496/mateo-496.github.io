@@ -284,6 +284,21 @@ def margin_icons(shown):
 <script defer src="/assets/js/margin-icons.js"></script>'''
 
 
+def github_card():
+    """The live contribution calendar, filled in by assets/js/github-activity.js."""
+    user = socials["github_username"]
+    return f'''<section id="gh" data-user="{e(user)}" hidden>
+<h2>GitHub activity</h2>
+<div class="gh-card">
+<div class="gh-head"><a href="{GITHUB}">{e(user)}</a><span class="gh-text"></span></div>
+<div class="gh-months" aria-hidden="true"></div>
+<div class="gh-days" role="img"></div>
+<div class="gh-key" aria-hidden="true">Less <i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i> More</div>
+</div>
+</section>
+<script defer src="/assets/js/github-activity.js"></script>'''
+
+
 def build_home():
     about = md((SRC / "content/about.md").read_text())
     locs = "<br>".join(e(l) for l in site["locations"])
@@ -302,6 +317,7 @@ def build_home():
 <h2>Selected projects</h2>
 {top}
 <p class="more"><a href="/projects/">All projects &rarr;</a></p>
+{github_card()}
 {margin_icons(projects[: site["home_projects"]])}"""
     write("index.html", page(NAME, body, "/"))
 
