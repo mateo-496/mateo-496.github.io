@@ -9,11 +9,11 @@
       matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
   var PAGE = 820;    // width of .wrap in style.css
-  var WIDTH = 104;   // width of an icon with its label
+  var WIDTH = 120;   // width of an icon with its label
   var GAP = 16;      // space kept on both sides of an icon
   var FIRST = 3000;  // ms before the first icon
   var EVERY = 7000;  // ms between two icons
-  var STAY = 13000;  // ms an icon stays (under 2 x EVERY: one per side)
+  var STAY = 13000;  // ms an icon stays (under 2 x EVERY: one per side), or until its animation ends
 
   var links = Array.prototype.slice.call(box.children);
   var queue = [], side = 0, timer, off = false;
@@ -35,9 +35,12 @@
   }
 
   // The animations are in margin-icons.css. One that is still running isn't restarted.
+  function running(a) {
+    return a.classList.contains("play") && a.getAnimations({ subtree: true })
+      .some(function (m) { return m.animationName && m.playState === "running"; });
+  }
   function play(a, delay) {
-    if (a.classList.contains("play") && a.getAnimations({ subtree: true })
-        .some(function (m) { return m.animationName && m.playState === "running"; })) return;
+    if (running(a)) return;
     a.classList.remove("play");
     a.getBoundingClientRect();
     a.style.setProperty("--d", delay + "s");
@@ -47,9 +50,9 @@
 
   function hide(a) { clearTimeout(a._t); a.classList.remove("on"); }
 
-  // stays as long as the pointer is on it
+  // stays as long as the pointer is on it or its animation is running
   function leave(a) {
-    if (a.matches(":hover")) a._t = setTimeout(leave, 1500, a);
+    if (a.matches(":hover") || running(a)) a._t = setTimeout(leave, 1500, a);
     else hide(a);
   }
 

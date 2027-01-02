@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BirdCLEF+ 2026 | Mateo Mangialomini</title>
+<meta name="description" content="Kaggle competition on naming the species calling in field recordings, from a CNN baseline to a state-space head on top of Google&#x27;s Perch">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mateo Mangialomini">
+<meta property="og:title" content="BirdCLEF+ 2026 | Mateo Mangialomini">
+<meta property="og:description" content="Kaggle competition on naming the species calling in field recordings, from a CNN baseline to a state-space head on top of Google&#x27;s Perch">
+<meta property="og:url" content="https://mateo-496.github.io/projects/birdclef_2026/">
+<meta property="og:image" content="https://mateo-496.github.io/assets/img/share/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=91281b4e">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/">Mateo Mangialomini</a>
+  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/" class=active>Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a><button id="theme" type="button" aria-label="Switch between light and dark mode"></button></nav>
+</header>
+<main>
+<h1>BirdCLEF+ 2026</h1>
+<p class="lead">Kaggle competition on naming the species calling in field recordings, from a CNN baseline to a state-space head on top of Google&#x27;s Perch</p>
+<article class="project">
+<ul>
+<li><strong>Context:</strong> Kaggle BirdCLEF+ 2026, April 2026. Each test file is a one-minute field recording; the task is to say which of 234 species call in each 5-second window. Scored by macro ROC-AUC, with inference on CPU only</li>
+<li><strong>Result:</strong> <strong>0.832</strong> on the leaderboard with my last submission, up from 0.663 for a plain CNN</li>
+<li><strong>Stack:</strong> PyTorch, TensorFlow (Perch), ONNX Runtime, h5py, Kaggle CLI</li>
+<li><strong>Links:</strong> <a href="https://github.com/mateo-496/birdclef-2026">Code</a></li>
+</ul>
+<h2>Submissions</h2>
+<table>
+<thead>
+<tr>
+<th>Date</th>
+<th>Model</th>
+<th>Score</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>5 Apr</td>
+<td>EfficientNet-B3, pretrained, on mel spectrograms</td>
+<td>0.704</td>
+</tr>
+<tr>
+<td>8 Apr</td>
+<td>Frozen Perch v2 embeddings + MLP head</td>
+<td>0.786</td>
+</tr>
+<tr>
+<td>10 Apr</td>
+<td>ResNet baseline</td>
+<td>0.663</td>
+</tr>
+<tr>
+<td>16 Apr</td>
+<td>Perch + MLP and ProtoSSM, blended</td>
+<td>0.804</td>
+</tr>
+<tr>
+<td>24 Apr</td>
+<td>Same, retuned</td>
+<td><strong>0.832</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The jump came from not training the audio encoder at all. Perch v2, Google's bird vocalization classifier, is run once over every clip; its 1536-dimensional embeddings and its logits are stored in HDF5, and everything after that trains in minutes. 203 of the 234 competition species exist in Perch's label set, so its own logits can be used for those.</p>
+<h2>The final model</h2>
+<p>Two small heads on the Perch features, blended:</p>
+<ul>
+<li><strong>MLP:</strong> one hidden layer of 1024 units, one 5-second window at a time.</li>
+<li><strong>ProtoSSM:</strong> reads the twelve windows of a recording as a sequence. A bidirectional selective state-space model (Mamba-style, three layers) and a self-attention layer give each window context from the rest of the minute. Each window is then scored against a learned prototype per species, and a per-species gate mixes that score with Perch's logit.</li>
+<li><strong>Training:</strong> focal loss with class weights, mixup, a light pull towards Perch's logits, embedding noise as augmentation.</li>
+<li><strong>Blend:</strong> 0.15 MLP, 0.85 ProtoSSM, picked by a sweep on the labelled soundscapes.</li>
+</ul>
+<p>Both heads are exported to ONNX for the CPU-only inference notebook. A shell script uploads new checkpoints as Kaggle model versions, rewrites the notebook's paths to point at them, and pushes it, so each submission is one command.</p>
+<h2>What I would change</h2>
+<p>Everything was trained on a single fold, and the blend weight was tuned on soundscapes that ProtoSSM had partly trained on, which flatters ProtoSSM. A proper cross-validated blend would be the first fix.</p>
+</article>
+<p class="back"><a href="/projects/">&larr; All projects</a></p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById("theme"),
+      mq=window.matchMedia("(prefers-color-scheme: dark)");
+  function cur(){return root.dataset.theme||(mq.matches?"dark":"light")}
+  function paint(){btn.textContent=cur()==="dark"?"☀ Light":"☾ Dark"}
+  btn.addEventListener("click",function(){
+    var t=cur()==="dark"?"light":"dark";root.dataset.theme=t;
+    try{localStorage.setItem("theme",t)}catch(e){}paint();
+  });
+  mq.addEventListener("change",paint);paint();
+})();
+</script>
+</body>
+</html>

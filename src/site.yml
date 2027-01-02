@@ -34,12 +34,15 @@ project_order:
   - hnefatafl
   - turbo_compressor
   - amr_genomes
+  - birdclef_2026
+  - gnome_reference
+  - alphaforge_agentic
   - foundry_casting
   - esc50_demo
   - tipe_reed_solomon
   - wind_turbine_gearbox
-  - alphaforge_agentic
   - kalypso
+
 # this many, from the top of the list, are featured: on the home page and at the top of the
 # projects page. The rest go under "Other projects", with a small thumbnail
 home_projects: 5
@@ -57,6 +60,8 @@ icon_labels:
   wind_turbine_gearbox: Wind gearbox
   alphaforge_agentic: Georisk
   kalypso: Kalypso
+  birdclef_2026: BirdCLEF
+  gnome_reference: Reference
 # thumbnail per project slug (file under /assets/img/projects/)
 thumbs:
   multi_teacher_kd: ptrd_overview.png
@@ -70,3 +75,5 @@ thumbs:
   wind_turbine_gearbox: wind-gearbox-full.jpg
   kalypso: kalypso_cover.png
   tipe_reed_solomon: tipe-thumb.png
+  birdclef_2026: birdclef.jpg
+  gnome_reference: gnome-reference.png

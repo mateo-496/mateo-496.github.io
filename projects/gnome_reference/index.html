@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference, a GNOME Shell extension | Mateo Mangialomini</title>
+<meta name="description" content="Cheat sheets for tmux, vim, git and Fedora in the top bar; click a shortcut to copy it">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Mateo Mangialomini">
+<meta property="og:title" content="Reference, a GNOME Shell extension | Mateo Mangialomini">
+<meta property="og:description" content="Cheat sheets for tmux, vim, git and Fedora in the top bar; click a shortcut to copy it">
+<meta property="og:url" content="https://mateo-496.github.io/projects/gnome_reference/">
+<meta property="og:image" content="https://mateo-496.github.io/assets/img/share/default.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="icon" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/css/style.css?v=91281b4e">
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="brand" href="/">Mateo Mangialomini</a>
+  <nav><a href="/">Home</a> &nbsp;/&nbsp; <a href="/projects/" class=active>Projects</a> &nbsp;/&nbsp; <a href="/publications/">Publications</a> &nbsp;/&nbsp; <a href="/cv/">CV</a><button id="theme" type="button" aria-label="Switch between light and dark mode"></button></nav>
+</header>
+<main>
+<h1>Reference, a GNOME Shell extension</h1>
+<p class="lead">Cheat sheets for tmux, vim, git and Fedora in the top bar; click a shortcut to copy it</p>
+<article class="project">
+<ul>
+<li><strong>Context:</strong> Personal tool for my Fedora desktop, December 2026</li>
+<li><strong>Stack:</strong> GJS (GNOME JavaScript), GSettings, GNOME Shell 46 to 50</li>
+<li><strong>Links:</strong> <a href="https://github.com/mateo-496/gnome-reference">Code</a></li>
+</ul>
+<p>A button in the top bar opens a popup with cheat sheets for <strong>tmux</strong>, <strong>vim</strong>, <strong>git</strong> and <strong>Linux (Fedora)</strong>, sorted by category. Clicking a line copies the key or command to the clipboard.</p>
+<h2>Your own sheets</h2>
+<p>Any <code>.json</code> file dropped in the extension's <code>shortcuts/</code> folder becomes a new tab, read again each time the popup opens, so there is nothing to rebuild:</p>
+<pre><code class="language-json">{
+  &quot;name&quot;: &quot;docker&quot;,
+  &quot;categories&quot;: {
+    &quot;Containers&quot;: [
+      [&quot;docker ps -a&quot;, &quot;List all containers&quot;],
+      [&quot;docker logs -f NAME&quot;, &quot;Follow logs&quot;]
+    ]
+  }
+}
+</code></pre>
+<h2>Settings</h2>
+<p>A preferences window covers the icon and label, position in the panel, copy on click, remembering the last sheet, a keyboard shortcut to open the popup, and the look: accent color, size, fonts, compact rows.</p>
+</article>
+<p class="back"><a href="/projects/">&larr; All projects</a></p>
+</main>
+</div>
+<script>
+(function(){
+  var root=document.documentElement,btn=document.getElementById("theme"),
+      mq=window.matchMedia("(prefers-color-scheme: dark)");
+  function cur(){return root.dataset.theme||(mq.matches?"dark":"light")}
+  function paint(){btn.textContent=cur()==="dark"?"☀ Light":"☾ Dark"}
+  btn.addEventListener("click",function(){
+    var t=cur()==="dark"?"light":"dark";root.dataset.theme=t;
+    try{localStorage.setItem("theme",t)}catch(e){}paint();
+  });
+  mq.addEventListener("change",paint);paint();
+})();
+</script>
+</body>
+</html>

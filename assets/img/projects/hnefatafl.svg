@@ -1,24 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="260" height="260" viewBox="0 0 260 260">
-  <title>Brandubh starting position: eight attackers around four defenders and the king</title>
-  <rect width="260" height="260" fill="#fff"/>
-  <path d="M40 4V256M4 40H256M76 4V256M4 76H256M112 4V256M4 112H256M148 4V256M4 148H256M184 4V256M4 184H256M220 4V256M4 220H256M4 4l36 36m0 -36l-36 36M220 4l36 36m0 -36l-36 36M4 220l36 36m0 -36l-36 36M220 220l36 36m0 -36l-36 36" fill="none" stroke="#222"/>
-  <rect x="4" y="4" width="252" height="252" fill="none" stroke="#222" stroke-width="3"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="360" viewBox="0 0 360 360">
+  <title>Copenhagen hnefatafl starting position: 24 attackers around 12 defenders and the king</title>
+  <rect width="360" height="360" fill="#fff"/>
+  <path d="M36 4V356M4 36H356M68 4V356M4 68H356M100 4V356M4 100H356M132 4V356M4 132H356M164 4V356M4 164H356M196 4V356M4 196H356M228 4V356M4 228H356M260 4V356M4 260H356M292 4V356M4 292H356M324 4V356M4 324H356M4 4l32 32m0 -32l-32 32M4 324l32 32m0 -32l-32 32M324 4l32 32m0 -32l-32 32M324 324l32 32m0 -32l-32 32" fill="none" stroke="#222"/>
+  <rect x="4" y="4" width="352" height="352" fill="none" stroke="#222" stroke-width="4"/>
   <g fill="#222">
-    <circle cx="130" cy="22" r="12.5"/>
-    <circle cx="130" cy="58" r="12.5"/>
-    <circle cx="22" cy="130" r="12.5"/>
-    <circle cx="58" cy="130" r="12.5"/>
-    <circle cx="202" cy="130" r="12.5"/>
-    <circle cx="238" cy="130" r="12.5"/>
-    <circle cx="130" cy="202" r="12.5"/>
-    <circle cx="130" cy="238" r="12.5"/>
+    <circle cx="116" cy="20" r="11.5"/>
+    <circle cx="148" cy="20" r="11.5"/>
+    <circle cx="180" cy="20" r="11.5"/>
+    <circle cx="212" cy="20" r="11.5"/>
+    <circle cx="244" cy="20" r="11.5"/>
+    <circle cx="180" cy="52" r="11.5"/>
+    <circle cx="20" cy="116" r="11.5"/>
+    <circle cx="340" cy="116" r="11.5"/>
+    <circle cx="20" cy="148" r="11.5"/>
+    <circle cx="340" cy="148" r="11.5"/>
+    <circle cx="20" cy="180" r="11.5"/>
+    <circle cx="52" cy="180" r="11.5"/>
+    <circle cx="308" cy="180" r="11.5"/>
+    <circle cx="340" cy="180" r="11.5"/>
+    <circle cx="20" cy="212" r="11.5"/>
+    <circle cx="340" cy="212" r="11.5"/>
+    <circle cx="20" cy="244" r="11.5"/>
+    <circle cx="340" cy="244" r="11.5"/>
+    <circle cx="180" cy="308" r="11.5"/>
+    <circle cx="116" cy="340" r="11.5"/>
+    <circle cx="148" cy="340" r="11.5"/>
+    <circle cx="180" cy="340" r="11.5"/>
+    <circle cx="212" cy="340" r="11.5"/>
+    <circle cx="244" cy="340" r="11.5"/>
   </g>
   <g fill="#fff" stroke="#222" stroke-width="2.5">
-    <circle cx="130" cy="94" r="11.5"/>
-    <circle cx="94" cy="130" r="11.5"/>
-    <circle cx="166" cy="130" r="11.5"/>
-    <circle cx="130" cy="166" r="11.5"/>
-    <circle cx="130" cy="130" r="14"/>
+    <circle cx="180" cy="116" r="10.5"/>
+    <circle cx="148" cy="148" r="10.5"/>
+    <circle cx="180" cy="148" r="10.5"/>
+    <circle cx="212" cy="148" r="10.5"/>
+    <circle cx="116" cy="180" r="10.5"/>
+    <circle cx="148" cy="180" r="10.5"/>
+    <circle cx="180" cy="180" r="13"/>
+    <circle cx="212" cy="180" r="10.5"/>
+    <circle cx="244" cy="180" r="10.5"/>
+    <circle cx="148" cy="212" r="10.5"/>
+    <circle cx="180" cy="212" r="10.5"/>
+    <circle cx="212" cy="212" r="10.5"/>
+    <circle cx="180" cy="244" r="10.5"/>
   </g>
-  <path d="M130 122V138M122 130H138" stroke="#222" stroke-width="4"/>
+  <path d="M180 173V187M173 180H187" stroke="#222" stroke-width="4"/>
 </svg>
