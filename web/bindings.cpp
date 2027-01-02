@@ -4,8 +4,19 @@
 
 #include "player.hpp"
 
+using namespace emscripten;
+
+// One class per variant, because the size of the board is fixed when compiling.
+template <class V>
+void bind_player(const char* name) {
+    class_<Player<V>>(name)
+        .template constructor<>()
+        .function("load", &Player<V>::load)
+        .function("analyse", &Player<V>::analyse)
+        .function("think", &Player<V>::think);
+}
+
 EMSCRIPTEN_BINDINGS(hnefatafl) {
-    using namespace emscripten;
     value_object<Request>("Request")
         .field("position", &Request::position)
         .field("earlier", &Request::earlier)
@@ -19,17 +30,13 @@ EMSCRIPTEN_BINDINGS(hnefatafl) {
         .field("depth", &Reply::depth)
         .field("positions", &Reply::positions)
         .field("win", &Reply::win)
-        .field("chance", &Reply::chance)
-        .field("lead", &Reply::lead);
+        .field("chance", &Reply::chance);
     value_object<Line>("Line")
         .field("win", &Line::win)
         .field("chance", &Line::chance)
         .field("moves", &Line::moves);
     register_vector<int>("Moves");
     register_vector<Line>("Lines");
-    class_<Player>("Player")
-        .constructor<>()
-        .function("load", &Player::load)
-        .function("analyse", &Player::analyse)
-        .function("think", &Player::think);
+    bind_player<Brandubh>("brandubh");
+    bind_player<Copenhagen>("copenhagen");
 }

@@ -1,6 +1,6 @@
 /* Only used by /projects/hnefatafl/. The board is drawn like a printed diagram: ink on paper.
    Everything else uses the colours of style.css. */
-:root{--paper:#fff;--ink:#222;--shade:#dcdcdc;--t-on:#1772d0;--t-sel:#c5dcf4}
+:root{--tafl-n:11;--paper:#fff;--ink:#222;--shade:#dcdcdc;--t-on:#1772d0;--t-sel:#c5dcf4}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--paper:#dedede;--ink:#1b1b1b;--shade:#bcbcbc;--t-sel:#a5c6e8}}
 :root[data-theme=dark]{--paper:#dedede;--ink:#1b1b1b;--shade:#bcbcbc;--t-sel:#a5c6e8}
 
@@ -17,7 +17,7 @@
 #tafl-eval{position:absolute;inset:0;background:var(--ink);transform-origin:bottom;transform:scaleY(var(--share,.5));transition:transform .35s}
 .tafl-bar.flip #tafl-eval{transform-origin:top}
 .tafl-bar::after{content:"";position:absolute;left:0;right:0;top:calc(50% - 1px);height:2px;background:var(--t-on)}
-#tafl-board{position:relative;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:1px;aspect-ratio:1;
+#tafl-board{position:relative;display:grid;grid-template-columns:repeat(var(--tafl-n),minmax(0,1fr));gap:1px;aspect-ratio:1;
   background:var(--ink);border:3px solid var(--ink);touch-action:manipulation;user-select:none;-webkit-user-select:none}
 #tafl-board .sq{position:relative;appearance:none;margin:0;padding:0;min-width:0;border:0;border-radius:0;background:var(--paper);
   cursor:default;-webkit-tap-highlight-color:transparent}
@@ -39,7 +39,7 @@
 #tafl-arrow :is(.l1,.l2,.l3,.l4){fill:#5c7f9e;opacity:.6}
 #tafl-arrow .threat{fill:#c0392b}
 #tafl-board .clue{box-shadow:inset 0 0 0 4px #1772d0}
-.piece{position:absolute;top:0;left:0;width:14.2857%;height:14.2857%;transition:transform .22s ease-out,opacity .3s}
+.piece{position:absolute;top:0;left:0;width:calc(100%/var(--tafl-n));height:calc(100%/var(--tafl-n));transition:transform .22s ease-out,opacity .3s}
 .piece.drag{transition:none;z-index:2}
 .piece.gone{opacity:0}
 .piece i{position:absolute;inset:15%;border-radius:50%;background:var(--paper);border:clamp(2.5px,.5vw,5px) solid var(--ink)}
@@ -58,6 +58,7 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]) :is(.disc.att,.tafl-bar){border-color:#8a8a8a}}
 .tafl-strip .took{display:flex;margin-left:auto}
 .tafl-strip .took .disc{width:16px;height:16px;margin-left:-5px}
+.tafl-strip .took.many .disc{margin-left:-11px}
 #tafl-search{display:flex;align-items:center;gap:5px;color:var(--link);font-variant-numeric:tabular-nums}
 #tafl-search b{font-weight:400}
 #tafl-search i{width:11px;height:11px}
@@ -210,7 +211,7 @@
 
 .planes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:8px 16px;max-width:600px;align-items:start}
 .planes b{display:block;font-size:14px;font-weight:400;color:var(--muted);margin-bottom:4px}
-.plane{display:grid;grid-template-columns:repeat(7,1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
+.plane{display:grid;grid-template-columns:repeat(var(--tafl-n),1fr);gap:1px;background:var(--border);border:1px solid var(--border)}
 .plane i{aspect-ratio:1;background:var(--bg)}
 .plane i.on{background:var(--t-on)}
 .plane i.changed{box-shadow:inset 0 0 0 2px var(--fg)}
@@ -233,10 +234,10 @@
 .elo-legend .gain{width:30px;height:10px;background:var(--t-on);opacity:.25}
 .elo-legend .error{width:30px;height:2px;background:var(--t-on)}
 .elo-chart{--dot:var(--fg);border-top:1px solid var(--border)}
-#elo .elo-row,.elo-axis{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em;column-gap:18px;align-items:center;width:100%}
-#elo .elo-row{appearance:none;margin:0;padding:0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
-#elo .elo-row.on{background:var(--soft)}
-#elo .elo-row:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.elo .elo-row,.elo-axis{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 3em;column-gap:18px;align-items:center;width:100%}
+.elo .elo-row{appearance:none;margin:0;padding:0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font:inherit;text-align:left;cursor:pointer}
+.elo .elo-row.on{background:var(--soft)}
+.elo .elo-row:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
 .elo-row.net{--dot:var(--t-on)}
 .elo-name{padding:9px 0 9px 6px;line-height:1.3}
 .elo-name b,.elo-name small{display:block}
@@ -252,10 +253,13 @@
 .elo-axis span{font-size:13px}
 .elo-axis .elo-track span{position:absolute;transform:translateX(-50%);font-variant-numeric:tabular-nums}
 .elo-info{min-height:3.2em;margin:.7em 0 .4em}
-.elo-table summary{cursor:pointer;color:var(--link)}
+.elo-table summary,.tafl-rules summary{cursor:pointer;color:var(--link)}
+.elo .elo-row.todo{cursor:default;color:var(--muted)}
+.tafl-rules{margin:.2em 0 1.2em}
+.tafl-rules h3{font-size:1em;margin:1em 0 .3em}
 .elo-table[open]{overflow-x:auto}
 @media (max-width:620px){
-  #elo .elo-row{grid-template-columns:minmax(0,1fr) auto;padding:9px 6px 6px}
+  .elo .elo-row{grid-template-columns:minmax(0,1fr) auto;padding:9px 6px 6px}
   .elo-name{padding:0}
   .elo-row .elo-track{grid-area:2/1/3/3;height:24px;margin:4px 12px 0}
   .elo-axis{grid-template-columns:minmax(0,1fr);padding:4px 6px 0}

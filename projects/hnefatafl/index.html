@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/style.css?v=4f486b5f">
+<link rel="stylesheet" href="/assets/css/style.css?v=1b2670d7">
 </head>
 <body>
 <div class="wrap">
@@ -30,14 +30,14 @@
 </header>
 <main>
 <h1>Hnefatafl (Viking Chess) engine</h1>
-<p class="lead">Play against the engine I&#x27;m building, inspired by Stockfish: a C++ search with a small neural network of 11,649 weights, running entirely in your browser. It is 462 Elo stronger than its first version.</p>
+<p class="lead">Play against the engine I&#x27;m building, inspired by Stockfish: a C++ search running entirely in your browser. On the 7×7 board, it uses a small neural network of 11,649 weights and is 462 Elo stronger than its first version.</p>
 <article class="project">
-<p><link rel="stylesheet" href="/assets/css/hnefatafl.css?v=948a60f5"></p>
-<section id="tafl" data-mode="play" data-engine="/assets/js/hnefatafl-engine.js?v=afdbf475" data-network="/assets/data/hnefatafl-network.txt?v=d2dc59db" aria-label="Play Brandubh">
+<p><link rel="stylesheet" href="/assets/css/hnefatafl.css?v=9e470a52"></p>
+<section id="tafl" data-mode="play" data-engine="/assets/js/hnefatafl-engine.js?v=bf404cc3" data-brandubh="/assets/data/hnefatafl-network.txt?v=d2dc59db" aria-label="Play hnefatafl">
 <div class="tafl-main">
 <div class="tafl-strip" id="tafl-top"><i class="disc def"></i><span>Engine</span><span class="busy" hidden><i></i><span></span></span><span class="took" role="img" aria-label="0 captured"></span></div>
 <div class="tafl-bar" aria-hidden="true"><div id="tafl-eval"></div></div>
-<div id="tafl-board" role="group" aria-label="Board, 7 by 7. Use the arrow keys to move between squares and Enter to choose."><div id="tafl-pieces" aria-hidden="true"></div><svg id="tafl-arrow" viewBox="0 0 7 7" aria-hidden="true"></svg></div>
+<div id="tafl-board" role="group" aria-label="Board"><div id="tafl-pieces" aria-hidden="true"></div><svg id="tafl-arrow" viewBox="0 0 11 11" aria-hidden="true"></svg></div>
 <div class="tafl-strip" id="tafl-bottom"><i class="disc att"></i><span>You</span><span class="busy" hidden><i></i><span></span></span><span class="took" role="img" aria-label="0 captured"></span></div>
 </div>
 <div class="tafl-panel">
@@ -48,6 +48,7 @@
 <div class="tafl-mid">
 <ol id="tafl-moves" aria-label="Moves"></ol>
 <div class="tafl-setup">
+<fieldset><legend>Variant</legend><div class="seg"><label><input type="radio" name="tafl-variant" value="copenhagen" checked>Copenhagen 11×11</label><label><input type="radio" name="tafl-variant" value="brandubh">Brandubh 7×7</label></div></fieldset>
 <fieldset class="for-play"><legend>Your side</legend><div class="seg"><label><input type="radio" name="tafl-side" value="att"><i class="disc att"></i>Attackers</label><label><input type="radio" name="tafl-side" value="def" checked><i class="disc def"></i>Defenders</label></div></fieldset>
 <fieldset class="not-replay"><legend>Engine level</legend><div class="seg"><label><input type="radio" name="tafl-level" value="easy" checked>Easy</label><label><input type="radio" name="tafl-level" value="medium">Medium</label><label><input type="radio" name="tafl-level" value="hard">Hard</label></div></fieldset>
 <div class="tafl-two"><button type="button" id="tafl-new" class="not-replay">New game</button><button type="button" id="tafl-here" hidden>Play from here</button></div>
@@ -69,11 +70,22 @@
 </div>
 </section>
 
-<p><strong>How to play.</strong> This is Brandubh, the 7×7 version of hnefatafl. Drag a piece, or tap it and then a marked square.</p>
+<p><strong>How to play.</strong> Drag a piece, or tap it and then a marked square. The menu switches between Copenhagen, the full 11×11 game, and Brandubh, its 7×7 version.</p>
 <ul>
 <li><strong>Defenders</strong> win if the king reaches a corner. <strong>Attackers</strong> win if they capture him.</li>
 <li>Every piece slides any distance in a straight line, like a rook. Only the king may stop on the centre square or a corner.</li>
 <li>Trap an enemy piece between two of yours to capture it. A corner or the empty centre can stand in for one of them.</li>
+</ul>
+<p><strong>In Copenhagen:</strong></p>
+<ul>
+<li>The king is captured by four attackers, or by three when the empty centre is on his fourth side.</li>
+<li>A row of two or more pieces along the edge is captured together when each has an enemy in front and both ends are closed by an enemy or a corner. A king in the row stays.</li>
+<li>Attackers also win by surrounding the king and every defender.</li>
+<li>Defenders also win if the king is on the edge, can still move, and is inside a fort that can't be broken.</li>
+<li>If the same position occurs a third time, the defenders lose.</li>
+</ul>
+<p><strong>In Brandubh:</strong></p>
+<ul>
 <li>The king is captured by two attackers, or one attacker and a corner. On the centre square it takes four.</li>
 <li>Making the same position occur a third time loses.</li>
 </ul>
@@ -84,24 +96,24 @@
 <li><strong>Stack:</strong> C++20 for the rules and search, PyTorch for training</li>
 <li><strong>Goal:</strong> an engine built like Stockfish: a fast search, with a small neural network to judge positions</li>
 <li><strong>Code:</strong> <a href="https://github.com/mateo-496/hnefatafl">github.com/mateo-496/hnefatafl</a></li>
-<li><strong>Status:</strong> the engine has improved through three rounds of playing against itself. Next is the full 11×11 game</li>
+<li><strong>Status:</strong> the engine has improved through three rounds of playing against itself on the 7×7 board. Its first networks for the 11×11 game are in training</li>
 </ul>
-<p>The game above is the real engine: my C++ code, compiled to WebAssembly, with the strongest network so far. It runs entirely in your browser. Turn on the switch above the moves to see its best lines, and tap one to play it out on the board. The settings next to it change how far the engine looks, for how long, and how many lines it shows.</p>
-<p>Before the networks, the engine judged positions with a formula I wrote by hand. It counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are around him.</p>
+<p>The game above is the real engine: my C++ code, compiled to WebAssembly. On the 7×7 board it uses the strongest network so far, and on the 11×11 board a formula I wrote by hand, until its network is ready. It runs entirely in your browser. Turn on the switch above the moves to see its best lines, and tap one to play it out on the board. The settings next to it change how far the engine looks, for how long, and how many lines it shows.</p>
+<p>Before the networks, the engine judged every position with that formula. It counts pieces (a defender is worth two attackers), then looks at the king: his distance to a corner, how freely he can move, and how many attackers are around him. On the 11×11 board, it also looks at how many moves he needs to reach a corner, and at the attackers guarding the corners.</p>
 <h2>How it searches</h2>
 <p>The engine looks several moves ahead, assuming both sides play their best, and skips moves that can't change the answer (alpha-beta pruning). It searches one move ahead, then two, then three, and each search tells the next one which moves to try first. It also remembers positions it has already searched.</p>
-<p>Five moves ahead from the start, there are 41.8 million positions to judge. The engine needs about 185,000 to find the same answer.</p>
+<p>On the 7×7 board, five moves ahead from the start, there are 41.8 million positions to judge. The engine needs about 185,000 to find the same answer.</p>
 <h2>How the network sees the board</h2>
-<p>The network reads 148 zeros and ones: one per square for the attackers, the defenders and the king, plus one for the side to move. Two small hidden layers (64 and 32 units) turn them into a single number, the attackers' chance of winning. That makes 11,649 weights in all.</p>
+<p>The 7×7 network reads 148 zeros and ones: one per square for the attackers, the defenders and the king, plus one for the side to move. Two small hidden layers (64 and 32 units) turn them into a single number, the attackers' chance of winning. That makes 11,649 weights in all.</p>
 <figure class="tafl-fig">
 <div class="planes"><div><b>Attackers</b><div class="plane" id="tafl-plane-att"></div></div><div><b>Defenders</b><div class="plane" id="tafl-plane-def"></div></div><div><b>King</b><div class="plane" id="tafl-plane-king"></div></div><div><b>Turn</b><div class="plane" id="tafl-plane-turn"></div></div></div>
 <p id="tafl-changes"></p>
-<figcaption>The inputs for the game on the board above. Blue is 1, and a thick outline marks what the last move changed.</figcaption>
+<figcaption>The inputs for the game on the board above. On 11×11 there are 364. Blue is 1, and a thick outline marks what the last move changed.</figcaption>
 </figure>
 
 <p>At most 14 of the 148 inputs are 1: thirteen pieces and the turn. So the engine skips the zeros and only adds up the weights of the pieces on the board, which made it about 20 times faster than the plain calculation. Stockfish goes one step further: it keeps that sum and updates it after each move, an idea called NNUE (efficiently updatable neural network). My network is small enough to do without.</p>
 <h2>How it learns</h2>
-<p>No human games are involved. The first network learned from about 5,000 games that the engine played against itself with the handwritten formula. Then the loop starts:</p>
+<p>No human games are involved. On the 7×7 board, the first network learned from about 5,000 games that the engine played against itself with the handwritten formula. Then the loop starts:</p>
 <ol>
 <li><strong>Play.</strong> The best network plays 10,000 games against itself, looking 4 moves ahead. Each game starts with a few random moves, so they are all different.</li>
 <li><strong>Learn.</strong> A new network learns to predict, from the board alone, what the search found 4 moves later and who won in the end.</li>
@@ -109,7 +121,7 @@
 </ol>
 <p>Each network starts from what the previous one could only see by searching. That is how it can become better than the formula it first learned from.</p>
 <h2>How it got stronger</h2>
-<p>Each version adds one thing to the one before. They play each other with the same thinking time for every move, so a better idea only counts if it's also fast enough.</p>
+<p>These are the versions for the 7×7 board. Each one adds one thing to the one before. They play each other with the same thinking time for every move, so a better idea only counts if it's also fast enough.</p>
 <figure class="tafl-fig">
 <ul class="elo-legend">
 <li><i class="key dot"></i>Handwritten formula</li>
@@ -130,13 +142,13 @@
 <p>The last round added just 8 Elo, too little to be sure of. Part of the reason may be the game itself: the better both sides play, the more the defenders win. When the two latest networks played each other, the defenders won 93% of 2,000 games, which leaves little room to show which network is better.</p>
 <h2>Next steps</h2>
 <ul>
-<li><strong>Copenhagen hnefatafl, on an 11×11 board.</strong> It has more pieces and more rules, so there should be much more to learn. The board and the search already work at that size. The king's capture by four attackers, the shieldwall, the edge fort and the encirclement are still to do.</li>
+<li><strong>A network for Copenhagen.</strong> The 11×11 rules are done, and you can play them above. The next step is to take its network through the same self-play loop.</li>
 <li><strong>Learning from a larger network.</strong> I trained one with 2.4 million weights, too slow for the search but a better judge. On games neither had seen, it reached 82% against 71% for the small one, where 100% would be perfect prediction. The next step is to pass on what it knows, which is close to my <a href="/projects/multi_teacher_kd/">thesis work</a>.</li>
 <li><strong>Inputs that depend on the king.</strong> An attacker matters more or less depending on where the king is. Giving the network this directly should help it without slowing it down much.</li>
 </ul>
 <script defer src="/assets/js/hnefatafl-elo.js?v=1469860f"></script>
-<script defer src="/assets/js/hnefatafl-games.js?v=52add271"></script>
-<script defer src="/assets/js/hnefatafl.js?v=ba0851a4"></script>
+<script defer src="/assets/js/hnefatafl-games.js?v=5c3e51d6"></script>
+<script defer src="/assets/js/hnefatafl.js?v=e5e5e7f5"></script>
 </article>
 <p class="back"><a href="/projects/">&larr; All projects</a></p>
 </main>

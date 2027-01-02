@@ -1,13 +1,27 @@
-/* The Elo ladder on the project page. It draws assets/data/hnefatafl-elo.json, which
-   ./build/ladder writes in the engine's repository: a new version there is a new row here. */
+/* The Elo ladders on the project page. Each <div class="elo" data-src="..."> draws one JSON file,
+   which ./build/ladder writes in the engine's repository: a new version there is a new row here.
+   A version with "elo": null is planned but not measured yet, and is drawn without numbers. */
 "use strict";
-(async function () {
-  const root = document.getElementById("elo");
-  if (!root) return;
+document.querySelectorAll(".elo[data-src]").forEach(async function (root) {
   let data;
   try {
-    data = window.TAFL_ELO || await fetch("/assets/data/hnefatafl-elo.json").then(r => { if (!r.ok) throw r.status; return r.json(); });
+    data = await fetch(root.dataset.src).then(r => { if (!r.ok) throw r.status; return r.json(); });
   } catch (e) { root.textContent = "The results couldn't be loaded."; return; }
+  const conditions = document.getElementById(root.dataset.conditions);
+  const done = data.versions.filter(v => v.elo != null);
+  if (!done.length) {
+    const chart = make0("div", "elo-chart");
+    data.versions.forEach(v => {
+      const row = chart.appendChild(make0("div", "elo-row todo" + (v.network ? " net" : "")));
+      const name = make0("span", "elo-name");
+      name.append(make0("b", "", v.name), make0("small", "", v.note));
+      row.append(name, make0("span", "elo-track"), make0("span", "elo-value", "–"));
+    });
+    root.replaceChildren(chart, make0("p", "elo-info", data.pending || "Not measured yet."));
+    if (conditions) conditions.textContent = "";
+    return;
+  }
+  data.versions = done;
 
   const list = data.versions, plus = n => (n > 0 ? "+" : n < 0 ? "\u2212" : "") + Math.abs(n);
   const make = (tag, cls, text) => { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; };
@@ -52,5 +66,7 @@
   line("th", ["Version", "Elo", "Gain", "Score against the one before", "Moves ahead", "Positions per move"]);
   list.forEach((v, i) => line("td", [v.name, `${v.elo}`, i ? `${plus(v.gain)} (${plus(v.gain_low)} to ${plus(v.gain_high)})` : "", i ? v.score + "%" : "", v.depth, v.positions.toLocaleString("en")]));
   root.replaceChildren(chart, info, more);
-  document.getElementById("elo-conditions").textContent = `${data.ms} ms per move, ${2 * data.openings} games for each pair of versions.`;
-})();
+  if (conditions) conditions.textContent = `${data.ms} ms per move, ${2 * data.openings} games for each pair of versions.`;
+});
+
+function make0(tag, cls, text) { const el = document.createElement(tag); if (cls) el.className = cls; if (text != null) el.textContent = text; return el; }

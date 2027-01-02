@@ -1,11 +1,14 @@
 // Added at the end of the compiled engine, which the page runs as a web worker,
 // so that a long search never blocks the page.
-// It receives {network: text} once, then {id, request}, and answers {id, reply}.
+// It receives {variant, network: text} for each network, then {id, variant, request},
+// and answers {id, reply}. A variant without a network uses the handwritten formula.
 // With `lines` next to the request, the reply is a list of that many lines.
 if (typeof WorkerGlobalScope !== "undefined") {
-  const ready = createHnefatafl().then(engine => ({ engine, player: new engine.Player() }));
+  const ready = createHnefatafl().then(engine => ({
+    engine, players: { brandubh: new engine.brandubh(), copenhagen: new engine.copenhagen() },
+  }));
   onmessage = async ({ data }) => {
-    const { engine, player } = await ready;
+    const { engine, players } = await ready, player = players[data.variant];
     if (data.network) {
       engine.FS.writeFile("/network.txt", data.network);
       player.load("/network.txt");

@@ -17,7 +17,7 @@
 
 // The engine as the web page sees it: a position goes in, a move comes out.
 // It only uses the headers in engine/. A position is written as one character
-// for the side to move (1 attackers, 2 defenders), then the 49 squares.
+// for the side to move (1 attackers, 2 defenders), then the squares, row by row.
 
 struct Request {
     std::string position;
@@ -34,19 +34,27 @@ struct Reply {
     int positions = 0;         // how many were judged
     int win = 0;               // 1 if the attackers can force a win, -1 the defenders
     double chance = 0.5;       // that the attackers win, between 0 and 1
-    double lead = 0;           // the formula's score, compared with the start
 };
 
 // One of the best moves, and what the engine expects to follow.
 struct Line {
     int win = 0;
     double chance = 0.5;
-    std::vector<int> moves;  // each one is from * 128 + to
+    std::vector<int> moves;  // each one is from * 256 + to
 };
 
-class Player {
-    using V = Brandubh;
+// The handwritten formula, on the scale of a network's output: a network learns
+// (evaluate - b) / K. These are the K and b that train.py printed for Copenhagen's
+// first games. Used when no network is loaded.
+struct Formula {
+    template <class V>
+    double operator()(const Board<V>& board) const {
+        return (evaluate(board) - 66.2) / 37.6;
+    }
+};
 
+template <class V>
+class Player {
     // The search takes any function that scores a board. This one only holds a
     // reference, so the weights are never copied.
     template <class Net>
@@ -72,7 +80,7 @@ public:
         if (small) return best_lines(request, lines, on(*small));
         if (medium) return best_lines(request, lines, on(*medium));
         if (large) return best_lines(request, lines, on(*large));
-        return best_lines(request, lines, DefaultEval{});
+        return best_lines(request, lines, Formula{});
     }
 
     Reply think(const Request& request) {
@@ -81,7 +89,7 @@ public:
             if (medium) return answer(request, on(*medium));
             if (large) return answer(request, on(*large));
         }
-        return answer(request, DefaultEval{});
+        return answer(request, Formula{});
     }
 
 private:
@@ -138,7 +146,7 @@ private:
             Board<V> board = game.board;
             Move move = best.move;
             for (int depth = request.depth - 1;; depth--) {
-                line.moves.push_back(move.from * 128 + move.to);
+                line.moves.push_back(move.from * 256 + move.to);
                 board = play(board, move);
                 if (depth <= 0 || result(board) != Result::Ongoing) break;
                 const std::vector<Move> replies = legal_moves(board);
@@ -185,8 +193,7 @@ private:
         reply.from = best.move.from;
         reply.to = best.move.to;
         reply.win = winner(best.score);
-        reply.chance = 1 / (1 + std::exp(-best.score));  // for the network's output
-        reply.lead = best.score - evaluate(parse<V>(V::START));
+        reply.chance = 1 / (1 + std::exp(-best.score));
         return reply;
     }
 

@@ -1,15 +1,27 @@
-/* Brandubh (7x7 hnefatafl) for the project page: the rules, to show legal moves, and the board.
+/* Hnefatafl for the project page: the rules, to show legal moves, and the board.
    The engine is separate: my C++ code compiled to WebAssembly, in hnefatafl-engine.js.
    No dependencies. The markup is in src/content/projects/hnefatafl.md. */
 "use strict";
 
-/* ------------------------------------------------------------------- rules */
-function taflRules() {
-  const N = 7, W = 9, WALL = -1, EMPTY = 0, ATT = 1, DEF = 2, KING = 3;
-  const DIRS = [-W, 1, W, -1];
-  const START = "...A......A......D...AADKDAA...D......A......A...";
+/* ------------------------------------------------------------------- rules
+   The same as in the C++ engine: engine/variants.hpp and engine/play.hpp. */
+const TAFL_VARIANTS = {
+  copenhagen: {
+    N: 11, kingCaptors: 4, shieldwall: true, encirclement: true, exitFort: true, repeating: "defenders",
+    start: "...AAAAA........A................A....D....AA...DDD...AAA.DDKDD.AA" +
+           "A...DDD...AA....D....A................A........AAAAA...",
+  },
+  brandubh: {
+    N: 7, kingCaptors: 2, shieldwall: false, encirclement: false, exitFort: false, repeating: "mover",
+    start: "...A......A......D...AADKDAA...D......A......A...",
+  },
+};
+
+function taflRules(variant) {
+  const V = TAFL_VARIANTS[variant], N = V.N, W = N + 2, WALL = -1, EMPTY = 0, ATT = 1, DEF = 2, KING = 3;
+  const DIRS = [1, -1, W, -W], START = V.start;
   const at = (r, c) => (r + 1) * W + c + 1;
-  const THRONE = at(3, 3), CORNERS = [at(0, 0), at(0, 6), at(6, 0), at(6, 6)];
+  const THRONE = at(N >> 1, N >> 1), CORNERS = [at(0, 0), at(0, N - 1), at(N - 1, 0), at(N - 1, N - 1)];
   const SQUARES = [];
   for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) SQUARES.push(at(r, c));
   const isCorner = new Uint8Array(W * W);
@@ -22,59 +34,120 @@ function taflRules() {
   const key = b => b.turn + SQUARES.map(i => ".ADK"[b.cells[i]]).join("");
   const mine = (cell, side) => side === ATT ? cell === ATT : cell >= DEF;
 
-  // A move is from * 128 + to. Only the king may stop on the throne or a corner;
+  // A move is from * 256 + to. Only the king may stop on the throne or a corner;
   // everyone may pass over the empty throne.
+  const move = (from, to) => from * 256 + to, from = m => m >> 8, to = m => m & 255;
   function moves(b) {
     const { cells, turn } = b, out = [];
-    for (const from of SQUARES) {
-      const piece = cells[from];
-      if (piece <= EMPTY || !mine(piece, turn)) continue;
-      for (const d of DIRS) for (let to = from + d; cells[to] === EMPTY; to += d) {
+    for (const i of SQUARES) {
+      const piece = cells[i];
+      if (!mine(piece, turn)) continue;
+      for (const d of DIRS) for (let j = i + d; cells[j] === EMPTY; j += d) {
         if (piece !== KING) {
-          if (isCorner[to]) break;
-          if (to === THRONE) continue;
+          if (isCorner[j]) break;
+          if (j === THRONE) continue;
         }
-        out.push(from * 128 + to);
+        out.push(move(i, j));
       }
     }
     return out;
   }
 
+  function kingCaught(cells, king, d) {
+    if (V.kingCaptors === 4 || king === THRONE) return DIRS.every(x => cells[king + x] === ATT || king + x === THRONE);
+    return cells[king + d] === ATT || isCorner[king + d] === 1;
+  }
+
+  // The enemies in a row along the edge from `start`, each with one of ours in front of him.
+  // Their number, or -1 if the far end isn't closed by one of ours or a corner.
+  function walkRow(b, start, d, front) {
+    const { cells, turn } = b;
+    let n = 1;
+    while (mine(cells[start + n * d], 3 - turn) && mine(cells[start + n * d + front], turn)) n++;
+    const end = start + n * d;
+    return mine(cells[end], turn) || isCorner[end] ? n - 1 : -1;
+  }
+  // The squares of the row that the piece which just moved to `i` closes, in direction d.
+  function shieldwall(b, i, d) {
+    const { cells, turn } = b, across = DIRS.filter(x => x !== d && x !== -d), found = [];
+    const row = (start, dir, n) => { for (let k = 1; k <= n; k++) found.push(start + k * dir); };
+    for (const front of across) {           // at the end of the row
+      if (cells[i - front] !== WALL) continue;
+      const n = walkRow(b, i, d, front);
+      if (n >= 2) row(i, d, n);
+    }
+    const facing = i + d;                   // in front of it
+    if (mine(cells[facing], 3 - turn) && cells[facing + d] === WALL) {
+      const [n1, n2] = across.map(along => walkRow(b, facing, along, -d));
+      if (n1 >= 0 && n2 >= 0 && n1 + n2 >= 1) { row(facing, across[0], n1); row(facing, across[1], n2); found.push(facing); }
+    }
+    return found;
+  }
+
   // Plays the move in place and returns the captured squares, to undo it later.
   function play(b, m) {
-    const { cells, turn } = b, from = m >> 7, to = m & 127, taken = [];
-    cells[to] = cells[from]; cells[from] = EMPTY;
+    const { cells, turn } = b, i = from(m), j = to(m), taken = [];
+    const take = n => { taken.push(n, cells[n]); cells[n] = EMPTY; };
+    cells[j] = cells[i]; cells[i] = EMPTY;
     for (const d of DIRS) {
-      const n = to + d, piece = cells[n];
-      if (piece <= EMPTY || mine(piece, turn)) continue;
-      const far = n + d;
-      let caught;
-      if (piece === KING) {
-        caught = n === THRONE ? DIRS.every(x => cells[n + x] === ATT)
-                              : cells[far] === ATT || isCorner[far] === 1;
-      } else {
-        caught = (cells[far] > EMPTY && mine(cells[far], turn)) || isCorner[far] === 1 ||
-                 (far === THRONE && cells[far] === EMPTY);
-      }
-      if (caught) { taken.push(n, piece); cells[n] = EMPTY; }
+      const n = j + d, far = n + d;
+      if (!mine(cells[n], 3 - turn)) continue;
+      if (cells[n] === KING ? kingCaught(cells, n, d)
+        : mine(cells[far], turn) || (cells[far] === EMPTY && (isCorner[far] || far === THRONE))) take(n);
     }
+    // A king in the row stays: only the others are taken.
+    if (V.shieldwall) for (const d of DIRS) for (const n of shieldwall(b, j, d)) if (cells[n] !== KING && cells[n] !== EMPTY) take(n);
     b.turn = 3 - turn;
     return taken;
   }
   function undo(b, m, taken) {
-    const from = m >> 7, to = m & 127;
-    b.cells[from] = b.cells[to]; b.cells[to] = EMPTY;
+    b.cells[from(m)] = b.cells[to(m)]; b.cells[to(m)] = EMPTY;
     for (let i = 0; i < taken.length; i += 2) b.cells[taken[i]] = taken[i + 1];
     b.turn = 3 - b.turn;
   }
 
-  // 0 while the game goes on, otherwise the winning side
-  function winner(b) {
-    for (const c of CORNERS) if (b.cells[c] === KING) return DEF;
-    return b.cells.includes(KING) ? 0 : ATT;
+  // Are the king and every defender inside a ring of attackers? Pours water in from the
+  // edge: it must never touch one of them.
+  function surrounded(b) {
+    const cells = b.cells.slice(), visit = SQUARES.filter(i => DIRS.some(d => cells[i + d] === WALL));
+    while (visit.length) {
+      const i = visit.pop();
+      if (cells[i] === ATT || cells[i] === WALL) continue;
+      if (cells[i] >= DEF) return false;
+      cells[i] = WALL;
+      for (const d of DIRS) visit.push(i + d);
+    }
+    return true;
+  }
+  // Is the king on the edge, with room to move, behind defenders that can't be captured?
+  // Puts attackers everywhere they could go, then looks at what is left of his room.
+  function fort(b, king) {
+    const cells = b.cells.slice(), beside = (i, what) => DIRS.some(d => cells[i + d] === what);
+    if (!beside(king, WALL)) return false;
+    const danger = i => cells[i] === ATT || (cells[i] === EMPTY && (isCorner[i] === 1 || i === THRONE));
+    cells[king] = EMPTY;
+    for (let changed = true; changed;) {
+      changed = false;
+      for (const i of SQUARES) {
+        if (cells[i] === EMPTY ? !isCorner[i] && beside(i, ATT)
+          : cells[i] === DEF && DIRS.some(d => danger(i - d) && danger(i + d))) { cells[i] = ATT; changed = true; }
+      }
+    }
+    return cells[king] === EMPTY && beside(king, EMPTY);
   }
 
-  return { ATT, DEF, KING, THRONE, CORNERS, SQUARES, START, parse, key, moves, play, undo, winner };
+  // null while the game goes on, otherwise the winning side and why. Repetitions need the
+  // whole game, so they are counted elsewhere.
+  function ending(b) {
+    const king = b.cells.indexOf(KING);
+    if (king === -1) return [ATT, "the king is captured"];
+    if (isCorner[king]) return [DEF, "the king reached a corner"];
+    if (V.encirclement && b.turn === DEF && surrounded(b)) return [ATT, "the defenders are surrounded"];
+    if (V.exitFort && b.turn === ATT && fort(b, king)) return [DEF, "the king is safe in a fort on the edge"];
+    return null;
+  }
+
+  return { N, ATT, DEF, KING, THRONE, CORNERS, SQUARES, START, repeating: V.repeating, parse, key, move, from, to, moves, play, undo, ending };
 }
 if (typeof module !== "undefined") module.exports = taflRules;
 
@@ -82,7 +155,8 @@ if (typeof module !== "undefined") module.exports = taflRules;
 if (typeof document !== "undefined") (function () {
   const root = document.getElementById("tafl");
   if (!root) return;
-  const T = taflRules(), $ = s => document.querySelector(s), radio = n => $(`input[name="${n}"]:checked`).value;
+  const $ = s => document.querySelector(s), radio = n => $(`input[name="${n}"]:checked`).value;
+  let variant = radio("tafl-variant"), T = taflRules(variant), N = T.N;
   const boardEl = $("#tafl-board"), piecesEl = $("#tafl-pieces"), arrowEl = $("#tafl-arrow"), statusEl = $("#tafl-status");
   const evalEl = $("#tafl-eval"), evalText = $("#tafl-eval-text"), chanceEl = $("#tafl-chance"), infoEl = $("#tafl-info"), movesEl = $("#tafl-moves");
   const undoBtn = $("#tafl-undo"), hintBtn = $("#tafl-hint"), newBtn = $("#tafl-new"), playBtn = $("#tafl-play");
@@ -98,12 +172,16 @@ if (typeof document !== "undefined") (function () {
   const depthEl = $("#tafl-depth"), depthText = $("#tafl-depth-text"), timeEl = $("#tafl-time");
   const NAME = { [T.ATT]: "Attackers", [T.DEF]: "Defenders" };
   const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const cellName = k => "abcdefg"[k % 7] + (7 - Math.floor(k / 7));
-  const indexOf = new Map(T.SQUARES.map((i, k) => [i, k]));
-  const moveName = m => cellName(indexOf.get(m >> 7)) + "-" + cellName(indexOf.get(m & 127));
+  const FILES = "abcdefghijk", cellName = k => FILES[k % N] + (N - Math.floor(k / N));
+  let indexOf;   // from the rules' numbers to 0, 1, 2... row by row
+  const moveName = m => cellName(indexOf.get(T.from(m))) + "-" + cellName(indexOf.get(T.to(m)));
 
   /* --- the engine, in a worker so that thinking never blocks the page --- */
-  let ticket = 0, waiting = null, running = null, broken = false, worker, network = null;
+  // networks: the text of each one that has loaded, or null if it isn't there.
+  let ticket = 0, waiting = null, running = null, failed = false, worker;
+  const networks = {}, loaded = () => variant in networks;
+  // Without its network, Copenhagen is played with the handwritten formula.
+  const broken = () => failed || (variant === "brandubh" && networks.brandubh === null);
   function startWorker() {
     worker = new Worker(window.TAFL_ENGINE || root.dataset.engine);
     worker.onmessage = ({ data }) => {
@@ -111,22 +189,32 @@ if (typeof document !== "undefined") (function () {
       if (!waiting || data.id !== waiting.id) return;
       const { done } = waiting; waiting = null; done(data.reply);
     };
-    worker.onerror = () => { broken = true; draw(); };
-    if (network) worker.postMessage({ network });
+    worker.onerror = () => { failed = true; draw(); };
+    for (const v in networks) if (networks[v]) worker.postMessage({ variant: v, network: networks[v] });
   }
   function send() {
     // The engine can't be interrupted, so an abandoned long search is ended with its worker.
     if (running && (running.request.ms === 0 || running.request.ms > 1000)) { worker.terminate(); startWorker(); }
-    running = { id: waiting.id, lines: waiting.lines, request: waiting.request };
+    running = { id: waiting.id, variant, lines: waiting.lines, request: waiting.request };
     worker.postMessage(running);
   }
   // flip: as if it were the other side's turn. lines: ask for that many lines instead of one move.
   function think({ depth, ms, spread = 0, flip = false, lines = 0 }, done) {
-    if (broken) return;
+    if (broken()) return;
     waiting = { id: ++ticket, done, lines, request: {
       position: (flip ? 3 - board.turn : board.turn) + T.key(board).slice(1), earlier: Object.keys(seen).join(""), depth, ms, spread, use_network: true,
     } };
-    if (network) send();   // otherwise it is sent as soon as the network has loaded
+    if (loaded()) send();   // otherwise it is sent as soon as the network has loaded
+  }
+
+  // The files are named in the page: data-brandubh and data-copenhagen on #tafl.
+  // To use another network, replace its text file.
+  function loadNetwork(v) {
+    if (v in networks) return;
+    const url = root.dataset[v], given = (window.TAFL_NETWORKS || {})[v];
+    (given ? Promise.resolve(given) : !url ? Promise.reject() : fetch(url).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }))
+      .then(text => { networks[v] = text; worker.postMessage({ variant: v, network: text }); }, () => { networks[v] = null; })
+      .then(() => { if (v !== variant) return; if (broken()) draw(); else if (waiting) send(); });
   }
 
   /* --- state ---
@@ -194,39 +282,43 @@ if (typeof document !== "undefined") (function () {
   function endPeek() { leavePeek(); draw(); next(); }
 
   /* --- saved games: the bundled ones, and the visitor's own in this browser --- */
-  const KEY = "hnefatafl-games", squareAt = n => T.SQUARES["abcdefg".indexOf(n[0]) + 7 * (7 - n[1])];
+  const KEY = "hnefatafl-games", squareAt = n => T.SQUARES[FILES.indexOf(n[0]) + N * (N - n.slice(1))];
   let own = [];
   // Turns "d7-b7 c4-c6" into moves, or null if one of them is illegal.
   function readMoves(text) {
     const b = T.parse(T.START), out = [];
     for (const word of String(text).split(" ")) {
-      const [from, to] = word.split("-"), m = to ? squareAt(from) * 128 + squareAt(to) : NaN;
-      if (T.winner(b) || !T.moves(b).includes(m)) return null;
+      const [from, to] = word.split("-"), m = to ? T.move(squareAt(from), squareAt(to)) : NaN;
+      if (T.ending(b) || !T.moves(b).includes(m)) return null;
       T.play(b, m); out.push(m);
     }
     return out;
   }
-  const clean = list => (Array.isArray(list) ? list : []).filter(g => g && typeof g.title === "string" && readMoves(g.moves));
-  try { own = clean(JSON.parse(localStorage.getItem(KEY))); } catch (e) { own = []; }
-  const bundled = clean(window.TAFL_GAMES);
+  // The games of the variant on the board. Those saved before there was a choice are Brandubh.
+  const clean = list => list.filter(g => g && typeof g.title === "string" && (g.variant || "brandubh") === variant && readMoves(g.moves));
+  const array = x => Array.isArray(x) ? x : [];
+  try { own = array(JSON.parse(localStorage.getItem(KEY))); } catch (e) { own = []; }
+  let yours, bundled;
   function listGames() {
     const before = gameEl.value;
+    yours = clean(own); bundled = clean(array(window.TAFL_GAMES));
     gameEl.textContent = "";
-    [["Your games", own, "own"], ["Engine games", bundled, "eng"]].forEach(([label, list, id]) => {
+    [["Your games", yours, "own"], ["Engine games", bundled, "eng"]].forEach(([label, list, id]) => {
       if (!list.length) return;
       const group = document.createElement("optgroup"); group.label = label;
       list.forEach((g, i) => group.appendChild(new Option(g.title, id + i)));
       gameEl.appendChild(group);
     });
     gameEl.value = before.startsWith("eng") ? before : bundled.length ? "eng0" : "own0";
+    if (!gameEl.value && gameEl.options.length) gameEl.selectedIndex = 0;
   }
-  const chosen = () => (gameEl.value.startsWith("own") ? own : bundled)[+gameEl.value.slice(3)];
+  const chosen = () => (gameEl.value.startsWith("own") ? yours : bundled)[+gameEl.value.slice(3)];
   function saveGame() {
     const moves = line.map(moveName).join(" ");
     const won = over[0] === human(), when = new Date().toLocaleDateString("en", { day: "numeric", month: "short" });
-    own = own.filter(g => g.moves !== moves);
+    own = own.filter(g => g && g.moves !== moves);
     own.unshift({ title: `${when}: you ${won ? "won" : "lost"} as ${NAME[human()].toLowerCase()} (${line.length} moves)`,
-                  note: `against the engine (${strength()})`, moves });
+                  note: `against the engine (${strength()})`, variant, moves });
     own = own.slice(0, 20);
     try { localStorage.setItem(KEY, JSON.stringify(own)); } catch (e) { /* kept until the page closes */ }
     listGames();
@@ -234,33 +326,47 @@ if (typeof document !== "undefined") (function () {
 
   /* --- board --- */
   let dragged = false;
-  const squares = T.SQUARES.map((i, k) => {
-    const b = document.createElement("button"), r = Math.floor(k / 7), c = k % 7;
+  let squares = [];
+  function makeSquare(i, k) {
+    const b = document.createElement("button"), r = Math.floor(k / N), c = k % N;
     b.type = "button"; b.className = "sq" + ((r + c) % 2 ? " dark" : ""); b.tabIndex = k === 3 ? 0 : -1;
     if (T.CORNERS.includes(i)) b.classList.add("corner");
     if (i === T.THRONE) b.classList.add("throne");
-    if (c === 0) b.dataset.rank = 7 - r;
-    if (r === 6 && c) b.dataset.file = "abcdefg"[c];
-    if (r === 6 && !c) b.appendChild(document.createElement("span")).textContent = "a";
+    if (c === 0) b.dataset.rank = N - r;
+    if (r === N - 1 && c) b.dataset.file = FILES[c];
+    if (r === N - 1 && !c) b.appendChild(document.createElement("span")).textContent = "a";
     b.addEventListener("click", () => { if (!dragged) tap(i); });
     b.addEventListener("pointerdown", e => startDrag(e, b, i));
     b.addEventListener("keydown", e => {
-      const step = { ArrowUp: -7, ArrowDown: 7, ArrowLeft: -1, ArrowRight: 1 }[e.key];
+      const step = { ArrowUp: -N, ArrowDown: N, ArrowLeft: -1, ArrowRight: 1 }[e.key];
       if (e.key === "Escape") { if (peek) endPeek(); selected = 0; draw(); }
       if (!step) return;
       e.preventDefault();
       const to = k + step;
-      if (to < 0 || to > 48 || (Math.abs(step) === 1 && Math.floor(to / 7) !== r)) return;
+      if (to < 0 || to >= N * N || (Math.abs(step) === 1 && Math.floor(to / N) !== r)) return;
       b.tabIndex = -1; squares[to].tabIndex = 0; squares[to].focus();
     });
     boardEl.insertBefore(b, piecesEl);
     return b;
-  });
+  }
+  // Everything that depends on the size of the board.
+  function setVariant(name) {
+    variant = name; T = taflRules(name); N = T.N;
+    line = []; log = [];   // the old game's moves mean nothing on another board
+    indexOf = new Map(T.SQUARES.map((i, k) => [i, k]));
+    document.documentElement.style.setProperty("--tafl-n", N);
+    squares.forEach(b => b.remove());
+    squares = T.SQUARES.map(makeSquare);
+    boardEl.setAttribute("aria-label", `Board, ${N} by ${N}. Use the arrow keys to move between squares and Enter to choose.`);
+    arrowEl.setAttribute("viewBox", `0 0 ${N} ${N}`);
+    aimEl.value = name === "copenhagen" ? 4 : 6;   // a larger board takes much longer to search
+    makePlanes(); listGames(); loadNetwork(name);
+  }
 
   function startDrag(e, b, i) {
     dragged = false;
     if (e.button || !yourTurn() || !isOwn(board.cells[i])) return;
-    const el = pieces.get(i), box = boardEl.getBoundingClientRect(), size = box.width / 7, id = e.pointerId;
+    const el = pieces.get(i), box = boardEl.getBoundingClientRect(), size = box.width / N, id = e.pointerId;
     b.setPointerCapture(id);
     const move = ev => {
       if (ev.pointerId !== id) return;
@@ -273,7 +379,7 @@ if (typeof document !== "undefined") (function () {
       b.removeEventListener("pointermove", move); b.removeEventListener("pointerup", end); b.removeEventListener("pointercancel", end);
       if (!dragged) return;
       const c = Math.floor((ev.clientX - box.left) / size), r = Math.floor((ev.clientY - box.top) / size);
-      const to = c >= 0 && c < 7 && r >= 0 && r < 7 ? T.SQUARES[r * 7 + c] : 0, m = i * 128 + to;
+      const to = c >= 0 && c < N && r >= 0 && r < N ? T.SQUARES[r * N + c] : 0, m = T.move(i, to);
       const legal = ev.type === "pointerup" && to && yourTurn() && T.moves(board).includes(m);
       place(el, legal ? to : i); el.getBoundingClientRect(); el.classList.remove("drag");
       if (legal) step(m, true); else draw();
@@ -284,7 +390,7 @@ if (typeof document !== "undefined") (function () {
 
   function place(el, i) {
     const k = indexOf.get(i);
-    el.style.transform = `translate(${(k % 7) * 100}%, ${Math.floor(k / 7) * 100}%)`;
+    el.style.transform = `translate(${(k % N) * 100}%, ${Math.floor(k / N) * 100}%)`;
   }
   function addPiece(i, p) {
     const el = document.createElement("span");
@@ -299,10 +405,10 @@ if (typeof document !== "undefined") (function () {
   }
 
   function outcome() {
-    const w = T.winner(board), other = 3 - board.turn;
-    if (w === T.DEF) return [w, "the king reached a corner"];
-    if (w === T.ATT) return [w, "the king is captured"];
-    if (seen[T.key(board)] >= 3) return [board.turn, NAME[other].toLowerCase() + " repeated the position a third time"];
+    const end = T.ending(board), other = 3 - board.turn;
+    if (end) return end;
+    if (seen[T.key(board)] >= 3) return T.repeating === "defenders" ? [T.ATT, "the position occurred a third time"]
+      : [board.turn, NAME[other].toLowerCase() + " repeated the position a third time"];
     if (!T.moves(board).length) return [other, NAME[board.turn].toLowerCase() + " have no legal move"];
     return null;
   }
@@ -313,8 +419,8 @@ if (typeof document !== "undefined") (function () {
     return taken;
   }
   function slide(m, taken) {
-    const el = pieces.get(m >> 7), to = m & 127;
-    pieces.delete(m >> 7); pieces.set(to, el); place(el, to);
+    const el = pieces.get(T.from(m)), to = T.to(m);
+    pieces.delete(T.from(m)); pieces.set(to, el); place(el, to);
     for (let i = 0; i < taken.length; i += 2) {
       const gone = pieces.get(taken[i]);
       pieces.delete(taken[i]); gone.classList.add("gone"); setTimeout(() => gone.remove(), 400);
@@ -330,7 +436,7 @@ if (typeof document !== "undefined") (function () {
     settle();
   }
   function stepBack() {
-    const { m, taken } = log.pop(), from = m >> 7, to = m & 127, el = pieces.get(to);
+    const { m, taken } = log.pop(), from = T.from(m), to = T.to(m), el = pieces.get(to);
     seen[T.key(board)]--; T.undo(board, m, taken);
     pieces.delete(to); pieces.set(from, el); place(el, from);
     for (let i = 0; i < taken.length; i += 2) addPiece(taken[i], taken[i + 1]);
@@ -402,21 +508,21 @@ if (typeof document !== "undefined") (function () {
   function playReply(r) {
     view = r;
     infoEl.textContent = `Last move: depth ${r.depth}, ${r.positions.toLocaleString("en")} positions`;
-    step(r.from * 128 + r.to, true);
+    step(T.move(r.from, r.to), true);
   }
 
   // The spinners, next to the engine's name when it plays and in the panel for lines and hints. Short searches don't show it, so it never flickers.
   let ticking = 0;
   function drawBusy() {
     clearTimeout(ticking);
-    const time = thinking ? Date.now() - thinking.began : 0, show = time >= 300 && !broken;
+    const time = thinking ? Date.now() - thinking.began : 0, show = time >= 300 && !broken();
     for (const [side, el] of [[near(), strips.bottom], [3 - near(), strips.top]]) {
       const busy = el.querySelector(".busy"), on = show && board.turn === side;
       busy.hidden = !on;
       if (on) busy.lastChild.textContent = (thinking.depth ? `depth ${thinking.depth}, ` : "") + Math.floor(time / 1000) + " s";
     }
     nowBtn.hidden = !(show && thinking.best);
-    const search = helping || digging, wait = search ? Date.now() - search.began : 0, on = wait >= 300 && !broken;
+    const search = helping || digging, wait = search ? Date.now() - search.began : 0, on = wait >= 300 && !broken();
     searchEl.hidden = !on; infoEl.hidden = on;
     if (on) searchEl.lastChild.textContent = `Depth ${search.depth} of ${aimEl.value}, ${Math.floor(wait / 1000)} s`;
     if (thinking || search) ticking = setTimeout(drawBusy, 300);
@@ -425,7 +531,7 @@ if (typeof document !== "undefined") (function () {
   function tap(i) {
     if (peek) return endPeek();
     if (!yourTurn()) return;
-    const m = selected * 128 + i;
+    const m = T.move(selected, i);
     if (selected && T.moves(board).includes(m)) return step(m, true);
     selected = isOwn(board.cells[i]) && i !== selected ? i : 0;
     draw();
@@ -436,22 +542,22 @@ if (typeof document !== "undefined") (function () {
     const yours = yourTurn(), legal = selected ? T.moves(board) : [], last = peek ? { m: peek.last } : log[log.length - 1];
     const { cells } = peek ? peek.board : board;
     squares.forEach((b, k) => {
-      const i = T.SQUARES[k], p = cells[i], target = legal.includes(selected * 128 + i);
+      const i = T.SQUARES[k], p = cells[i], target = legal.includes(T.move(selected, i));
       b.classList.toggle("sel", i === selected);
       b.classList.toggle("target", target);
-      b.classList.toggle("clue", !!hint && hint.kind === "piece" && i === hint.m >> 7);
-      b.classList.toggle("last", !!last && (i === last.m >> 7 || i === (last.m & 127)));
+      b.classList.toggle("clue", !!hint && hint.kind === "piece" && i === T.from(hint.m));
+      b.classList.toggle("last", !!last && (i === T.from(last.m) || i === (T.to(last.m))));
       b.classList.toggle("own", yours && isOwn(p));
       b.setAttribute("aria-label", cellName(k) + ", " + ["empty", "attacker", "defender", "king"][p] +
         (i === selected ? ", selected" : target ? ", you can move here" : ""));
     });
     drawArrows();
     statusEl.setAttribute("aria-live", mode === "play" ? "polite" : "off");
-    statusEl.textContent = broken && mode !== "replay" && !over ? "The engine couldn't load. Replays still work."
+    statusEl.textContent = broken() && mode !== "replay" && !over ? "The engine couldn't load. Replays still work."
       : peek ? `Line ${peek.row + 1}, move ${peek.n} of ${peek.moves.length}.`
       : over ? `${NAME[over[0]]} win: ${over[1]}.`
       : !live() ? `Move ${log.length} of ${line.length}.`
-      : hint ? { piece: `Hint: move the piece on ${moveName(hint.m).slice(0, 2)}.`, move: `Hint: ${moveName(hint.m)}.`,
+      : hint ? { piece: `Hint: move the piece on ${moveName(hint.m).split("-")[0]}.`, move: `Hint: ${moveName(hint.m)}.`,
                  threat: `Threat: ${moveName(hint.m)}, if you do nothing.` }[hint.kind]
       : mode === "play" ? (yours ? `Your move.` : "The engine is thinking.")
       : `${NAME[board.turn]} to move.`;
@@ -474,7 +580,7 @@ if (typeof document !== "undefined") (function () {
   function drawStrips() {
     const lost = { [T.ATT]: 0, [T.DEF]: 0 };
     log.forEach(x => { lost[3 - x.side] += x.taken.length / 2; });
-    if (over && T.winner(board) === T.ATT) lost[T.DEF]--;   // the king isn't shown among the soldiers
+    if (!board.cells.includes(T.KING)) lost[T.DEF]--;   // the king isn't shown among the soldiers
     for (const [el, side] of [[strips.bottom, near()], [strips.top, 3 - near()]]) {
       const [disc, name, , took] = el.children;
       disc.className = "disc " + (side === T.ATT ? "att" : "def");
@@ -482,6 +588,7 @@ if (typeof document !== "undefined") (function () {
         : `<b>${side === human() ? "You" : "Engine"}</b> ${NAME[side].toLowerCase()}${mode === "play" && side !== human() ? ", " + strength() : ""}`;
       const n = lost[3 - side], cls = side === T.ATT ? "def" : "att";
       took.innerHTML = (`<i class="disc ${cls}"></i>`).repeat(n);
+      took.classList.toggle("many", n > 8);
       took.setAttribute("aria-label", `${n} captured`);
       el.classList.toggle("turn", !over && board.turn === side);
       el.classList.toggle("won", !!over && over[0] === side);
@@ -515,9 +622,9 @@ if (typeof document !== "undefined") (function () {
     if (c.left < a.left || c.right > a.right) movesEl.scrollLeft += c.left - a.left - a.width / 2;
   }
   function drawArrows() {
-    const xy = i => { const k = indexOf.get(i); return [k % 7 + .5, Math.floor(k / 7) + .5]; };
+    const xy = i => { const k = indexOf.get(i); return [k % N + .5, Math.floor(k / N) + .5]; };
     const arrow = (m, size, cls) => {
-      const [x1, y1] = xy(m >> 7), [x2, y2] = xy(m & 127), len = Math.hypot(x2 - x1, y2 - y1);
+      const [x1, y1] = xy(T.from(m)), [x2, y2] = xy(T.to(m)), len = Math.hypot(x2 - x1, y2 - y1);
       const deg = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, a = .09 * size, h = .25 * size, neck = len - .32 * size;
       return `<path class="${cls}" transform="translate(${x1} ${y1}) rotate(${deg})" d="M.3-${a}H${neck}V-${h}L${len} 0 ${neck} ${h}V${a}H.3z"/>`;
     };
@@ -570,13 +677,16 @@ if (typeof document !== "undefined") (function () {
   }
 
   /* --- the network's inputs, following the game --- */
-  const planes = [["att", T.ATT], ["def", T.DEF], ["king", T.KING]].map(([id, piece]) => {
-    const el = $("#tafl-plane-" + id);
-    return { piece, cells: T.SQUARES.map(() => el.appendChild(document.createElement("i"))) };
-  });
+  let planes = [];
+  function makePlanes() {
+    planes = [["att", T.ATT], ["def", T.DEF], ["king", T.KING]].map(([id, piece]) => {
+      const el = $("#tafl-plane-" + id); el.textContent = "";
+      return { piece, cells: T.SQUARES.map(() => el.appendChild(document.createElement("i"))) };
+    });
+  }
   const turnCell = $("#tafl-plane-turn").appendChild(document.createElement("i")), changeEl = $("#tafl-changes");
   function drawInputs(last) {
-    const from = last ? last.m >> 7 : 0, to = last ? last.m & 127 : 0;
+    const from = last ? T.from(last.m) : 0, to = last ? T.to(last.m) : 0;
     const moved = last ? board.cells[to] : 0, taken = last ? last.taken : [];
     for (const pl of planes) pl.cells.forEach((el, k) => {
       const i = T.SQUARES[k];
@@ -587,13 +697,14 @@ if (typeof document !== "undefined") (function () {
     turnCell.className = (board.turn === T.ATT ? "on" : "") + (last ? " changed" : "");
     const n = 3 + taken.length / 2;
     changeEl.textContent = last
-      ? `The last move changed ${n} of the 148 inputs: the square it left, the square it reached${taken.length ? `, ${taken.length / 2} captured` : ""} and the side to move.`
+      ? `The last move changed ${n} of the ${3 * N * N + 1} inputs: the square it left, the square it reached${taken.length ? `, ${taken.length / 2} captured` : ""} and the side to move.`
       : "Play a move on the board above and see which inputs change.";
   }
 
   /* --- controls --- */
   root.addEventListener("change", e => {
     if (e.target.name === "tafl-mode") { mode = radio("tafl-mode"); reset(); }
+    else if (e.target.name === "tafl-variant") { stop(); leavePeek(); setVariant(radio("tafl-variant")); showSettings(); reset(); }
     else if (e.target.name === "tafl-side" || e.target === gameEl) reset();
     else if ([linesOn, countEl, aimEl].includes(e.target)) {
       if (!thinking) { stop(); leavePeek(); }
@@ -679,13 +790,13 @@ if (typeof document !== "undefined") (function () {
     const { kind, best } = helping;
     stop();
     if (kind === "piece") view = best;
-    hint = { kind, m: best.from * 128 + best.to }; selected = 0;
+    hint = { kind, m: T.move(best.from, best.to) }; selected = 0;
     draw();
     if (linesOn.checked) next();
   }
   // The first press shows which piece to move, the second one where.
   hintBtn.addEventListener("click", () => {
-    if (hint && hint.kind === "piece") { hint.kind = "move"; selected = hint.m >> 7; return draw(); }
+    if (hint && hint.kind === "piece") { hint.kind = "move"; selected = T.from(hint.m); return draw(); }
     if (!helping && linesFit() && found.list.length) { hint = { kind: "piece", m: found.list[0].moves[0] }; selected = 0; return draw(); }
     hint = null; help("piece");
   });
@@ -700,13 +811,8 @@ if (typeof document !== "undefined") (function () {
   }).observe(root);
   mode = radio("tafl-mode");
   startWorker();
+  setVariant(variant);
   showSettings();
-  listGames();
   reset();
 
-  // To use another network, replace the text file. Without it, the engine can't play.
-  (window.TAFL_NETWORK ? Promise.resolve(window.TAFL_NETWORK)
-    : fetch(root.dataset.network).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); }))
-    .then(text => { network = text; worker.postMessage({ network }); if (waiting) send(); })
-    .catch(() => { broken = true; draw(); });
 })();
